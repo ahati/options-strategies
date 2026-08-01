@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options Trading — The Complete Math &amp; Strategy Guide</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#0a0e14; --card:#151c28; --card2:#10151f;
+    --line:#263144; --line2:#33405a;
+    --text:#e6ebf5; --muted:#93a0b8; --dim:#6b7a94;
+    --accent:#4ea1ff; --accent2:#7cc0ff;
+    --green:#2ecc71; --red:#ff5d5d; --amber:#ffc857; --violet:#b48cff; --cyan:#3ddbd9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);line-height:1.6}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
+  .brand{font-weight:800;font-size:1.02rem;letter-spacing:.3px}
+  .brand span{color:var(--accent)}
+  nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+  nav a{color:var(--muted);text-decoration:none;font-size:.78rem;padding:5px 8px;border-radius:7px}
+  nav a:hover{color:var(--text);background:var(--card)}
+  h1{font-size:clamp(1.5rem,3.2vw,2.4rem);margin:30px 0 8px;letter-spacing:-.5px}
+  h1 .hl{background:linear-gradient(90deg,var(--accent),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);max-width:1000px;margin:0 0 6px}
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 6px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:.82rem}
+  .kpi b{color:var(--accent2);display:block;font-size:1.1rem}
+  section{margin:56px 0;scroll-margin-top:64px}
+  h2{font-size:1.45rem;border-left:4px solid var(--accent);padding-left:12px;margin:0 0 4px}
+  .chap{color:var(--dim);font-size:.8rem;text-transform:uppercase;letter-spacing:1.5px;margin:0 0 2px}
+  .sec-sub{color:var(--muted);margin:4px 0 18px;max-width:1000px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card h3{margin:0;font-size:1rem}
+  .card .tagline{color:var(--muted);font-size:.85rem;margin:0}
+  .chip{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;align-self:flex-start}
+  .chip.bull{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.4)}
+  .chip.bear{background:rgba(255,93,93,.15);color:var(--red);border:1px solid rgba(255,93,93,.4)}
+  .chip.neutral{background:rgba(255,200,87,.15);color:var(--amber);border:1px solid rgba(255,200,87,.4)}
+  .chip.vol{background:rgba(180,140,255,.15);color:var(--violet);border:1px solid rgba(180,140,255,.4)}
+  .chart{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px}
+  .chart svg{width:100%;height:auto;display:block}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:.8rem;color:var(--muted)}
+  .meta b{color:var(--dim);display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px}
+  .greek-row{display:flex;gap:6px;flex-wrap:wrap;font-size:.78rem}
+  .greek-row .g{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--muted)}
+  .greek-row .g b{color:var(--accent2)}
+  .slider-wrap{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+  .out{font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:600;white-space:nowrap}
+  .desc{font-size:.86rem;color:var(--muted);margin:0}
+  /* config panels */
+  details.cfg{margin-top:2px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+  details.cfg summary{cursor:pointer;padding:8px 12px;font-size:.8rem;color:var(--accent2);font-weight:600;user-select:none}
+  details.cfg summary:hover{color:var(--text)}
+  details.cfg[open] summary{border-bottom:1px solid var(--line)}
+  .cfg-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .cfg-sec{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:4px}
+  .cfg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
+  .cfg-row input[type=number]{width:92px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:7px;padding:4px 7px;font-size:.82rem}
+  .cfg-row input[type=number]:focus{outline:1px solid var(--accent)}
+  .cfg-row input:disabled{color:var(--dim)}
+  .mode-row{display:flex;gap:6px}
+  .mode-row label{font-size:.76rem;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--muted)}
+  .mode-row input{display:none}
+  .mode-row input:checked + span{color:var(--accent2);font-weight:700}
+  /* math */
+  .f{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+     font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;color:var(--text);overflow-x:auto;margin:8px 0;line-height:1.9}
+  .f .v{color:var(--accent2)}
+  .f .k{color:var(--amber)}
+  .f .dim{color:var(--dim);font-size:.85rem}
+  .fsteps{font-size:.88rem;color:var(--muted);margin:6px 0}
+  .fsteps b{color:var(--accent2)}
+  .where{font-size:.78rem;color:var(--muted);margin:2px 2px 8px;line-height:1.8}
+  .where b{color:var(--accent2);font-weight:600}
+  .where::before{content:"where  ";color:var(--dim);font-size:.7rem;text-transform:uppercase;letter-spacing:.7px}
+  table.ft{width:100%;border-collapse:collapse;font-size:.84rem;margin:8px 0}
+  table.ft th{text-align:left;color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--line2);padding:6px 8px}
+  table.ft td{border-bottom:1px solid var(--line);padding:7px 8px;color:var(--muted);vertical-align:top}
+  table.ft td b{color:var(--text)}
+  table.ft .mono{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent2);font-size:.8rem}
+  .mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .outbox{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+  .outbox .pill{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;font-size:.82rem;color:var(--muted)}
+  .outbox .pill b{display:block;color:var(--text);font-size:1.02rem;font-variant-numeric:tabular-nums}
+  .note{background:rgba(78,161,255,.08);border:1px solid rgba(78,161,255,.35);border-radius:10px;padding:12px 14px;font-size:.85rem}
+  .warn{background:rgba(255,200,87,.07);border:1px solid rgba(255,200,87,.3);border-radius:10px;padding:12px 14px;font-size:.85rem}
+  /* enrichment callouts */
+  .why{background:rgba(180,140,255,.07);border:1px solid rgba(180,140,255,.3);border-left:3px solid var(--violet);border-radius:10px;padding:10px 14px;font-size:.85rem;margin:8px 0}
+  .why::before{content:"why · ";color:var(--violet);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:.72rem}
+  .why em{color:var(--violet);font-style:normal;font-weight:600}
+  .tryit{background:rgba(46,204,113,.07);border:1px solid rgba(46,204,113,.3);border-left:3px solid var(--green);border-radius:10px;padding:10px 14px;font-size:.85rem;margin:8px 0}
+  .tryit::before{content:"try it · ";color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:.72rem}
+  .calc{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--muted);line-height:1.85;overflow-x:auto;margin:8px 0;white-space:pre}
+  .calc b{color:var(--accent2);font-weight:600}
+  .calc .k{color:var(--amber)}
+  .calc .g{color:var(--green)}
+  .calc .c{color:var(--dim)}
+  .calc .r{color:var(--red)}
+  details.sol{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+  details.sol summary{cursor:pointer;padding:8px 12px;font-size:.8rem;color:var(--accent2);font-weight:600;user-select:none}
+  details.sol summary:hover{color:var(--text)}
+  details.sol[open] summary{border-bottom:1px solid var(--line)}
+  details.sol .sol-body{padding:10px 12px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin:10px 0 16px}
+  .legend i{display:inline-block;width:26px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  ul.clean{padding-left:18px;margin:6px 0;color:var(--muted);font-size:.88rem}
+  ul.clean li{margin:5px 0}
+  .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+  @media (max-width:860px){.two-col{grid-template-columns:1fr}}
+  footer{border-top:1px solid var(--line);margin-top:60px;padding:26px 0 40px;color:var(--dim);font-size:.82rem}
+  footer a{color:var(--accent2)}
+  .alg-svg{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:100%;height:auto}
+  .alg-svg text{fill:var(--muted);font:10px system-ui}
+  .alg-svg .lbl{fill:var(--dim);font-size:9px}
+  .badge{font-size:.72rem;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:.85rem}
+  .toc ol{margin:8px 0;padding-left:20px;color:var(--muted)}
+  .toc a{color:var(--accent2);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="brand">Options<span>Math</span></div>
+    <nav>
+      <a href="#primer">Primer</a>
+      <a href="#bs">Black–Scholes</a>
+      <a href="#greeks">Greeks</a>
+      <a href="#iv">Implied Vol</a>
+      <a href="#numerics">Numerics</a>
+      <a href="#hedging">Hedging</a>
+      <a href="#amer-1">American I</a>
+      <a href="#amer-2">American II</a>
+      <a href="#amer-3">American III</a>
+      <a href="#catalog">Catalog</a>
+      <a href="#appendix">Appendix</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>Options Trading — <span class="hl">the complete math &amp; strategy guide</span></h1>
+  <p class="sub">Every formula explained, every diagram <strong>configurable</strong> (spot, strike, time, rate, dividend yield and
+  <strong>implied volatility</strong>), and American-style options covered in their own dedicated chapters. Everything runs locally in
+  your browser — the mathematical core is unit-tested pure JavaScript.</p>
+  <div class="kpis">
+    <div class="kpi"><b>10</b>interactive explorers</div>
+    <div class="kpi"><b>20</b>strategy payoff charts, all configurable</div>
+    <div class="kpi"><b>3</b>American-options chapters</div>
+  </div>
+
+  <div class="toc">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#primer">Math primer: payoffs, intrinsic value, parity, bounds</a></li>
+      <li><a href="#bs">Black–Scholes: the PDE, the solution, a worked example</a></li>
+      <li><a href="#greeks">The Greeks: formulas, units, live explorer</a></li>
+      <li><a href="#iv">Implied volatility: Newton–Raphson, the smile, the surface</a></li>
+      <li><a href="#numerics">Numerical methods: Monte Carlo &amp; risk-neutral pricing</a></li>
+      <li><a href="#hedging">Delta hedging: the replication argument &amp; P&amp;L identity</a></li>
+      <li><a href="#amer-1">American options I — why early exercise matters</a></li>
+      <li><a href="#amer-2">American options II — binomial trees with early exercise</a></li>
+      <li><a href="#amer-3">American options III — PDE/finite differences &amp; practical variations</a></li>
+      <li><a href="#execution">Execution &amp; market structure</a></li>
+      <li><a href="#catalog">Strategy catalog — 20 configurable payoff diagrams</a></li>
+      <li><a href="#appendix">Formula reference &amp; sources</a></li>
+    </ol>
+  </div>
+
+  <!-- ============ CH 1 · PRIMER ============ -->
+  <section id="primer">
+    <p class="chap">Chapter 1</p>
+    <h2>Math primer</h2>
+    <p class="sec-sub">The few functions everything else builds on: the payoff, its parts, and the arbitrage relationships that
+    constrain option prices.</p>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>Notation — every symbol used in this guide</h3>
+      <p class="tagline">Bookmark this; every formula below also repeats the relevant symbols in a "where" line.</p>
+      <table class="ft">
+        <tr><th>Symbol</th><th>Meaning</th><th>Symbol</th><th>Meaning</th></tr>
+        <tr><td class="mono">S, S_t</td><td>spot price (today / at time t)</td><td class="mono">r</td><td>continuously-compounded risk-free rate</td></tr>
+        <tr><td class="mono">S_T</td><td>spot price at expiry T</td><td class="mono">q</td><td>continuous dividend yield</td></tr>
+        <tr><td class="mono">K</td><td>strike (exercise) price</td><td class="mono">σ</td><td>volatility (std-dev of returns)</td></tr>
+        <tr><td class="mono">T</td><td>time to expiry (years)</td><td class="mono">μ</td><td>real-world drift (drops out of prices)</td></tr>
+        <tr><td class="mono">t</td><td>time (running variable)</td><td class="mono">σ_R, σ_I</td><td>realized / implied volatility</td></tr>
+        <tr><td class="mono">Δt, τ</td><td>a time step / time-to-maturity (T−t)</td><td class="mono">Z</td><td>standard-normal random draw ~ N(0,1)</td></tr>
+        <tr><td class="mono">C, P</td><td>European call / put price</td><td class="mono">N(·)</td><td>standard normal CDF</td></tr>
+        <tr><td class="mono">C_A, P_A</td><td>American call / put price</td><td class="mono">φ(·)</td><td>standard normal PDF = N′(·)</td></tr>
+        <tr><td class="mono">V, V_T</td><td>option value (today / at expiry)</td><td class="mono">d₁, d₂</td><td>BS moneyness (std-devs from forward)</td></tr>
+        <tr><td class="mono">V_E, V_A</td><td>European / American option value</td><td class="mono">F</td><td>forward price = S·e<sup>(r−q)T</sup></td></tr>
+        <tr><td class="mono">V<sup>int</sup>, V<sup>time</sup></td><td>intrinsic / time value</td><td class="mono">e<sup>−rT</sup></td><td>discount factor to expiry</td></tr>
+        <tr><td class="mono">c, p</td><td>call / put premium (price paid)</td><td class="mono">(x)⁺</td><td>= max(x, 0), the positive part</td></tr>
+        <tr><td class="mono">Π</td><td>profit, or hedged portfolio value</td><td class="mono">x</td><td>log-spot = ln(S/K) (Ch 9)</td></tr>
+        <tr><td class="mono">Δ, Γ, Θ, ν, ρ</td><td colspan="3">the Greeks: delta, gamma, theta, vega, rho (Ch 3)</td></tr>
+        <tr><td class="mono">u, d, p</td><td colspan="3">binomial up/down multipliers and risk-neutral up-probability (Ch 8)</td></tr>
+      </table>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1.1 · Payoff &amp; profit functions</h3>
+        <p class="tagline">Define (x)⁺ = max(x, 0). At expiry, with spot S_T and strike K:</p>
+        <div class="f">
+          Long call&nbsp;&nbsp;V_T = (S_T − K)⁺ = max(S_T − K, 0)<br>
+          Short call&nbsp;V_T = −(S_T − K)⁺<br>
+          Long put&nbsp;&nbsp;&nbsp;V_T = (K − S_T)⁺ = max(K − S_T, 0)<br>
+          Short put&nbsp;&nbsp;V_T = −(K − S_T)⁺
+        </div>
+        <div class="where"><b>S_T</b> underlying price at expiry · <b>K</b> strike price · <b>V_T</b> option value at expiry ·
+        <b>c</b> call premium · <b>p</b> put premium · <b>Π</b> profit · <b>S*</b> breakeven spot</div>
+        <p class="desc">Profit subtracts the premium paid/received: Π = V_T − c (long call), Π = c − V_T (short call), etc.
+        <b>Breakeven:</b> set Π = 0 → call: S* = K + c; put: S* = K − p. The payoff is a piecewise-linear function of S_T —
+        exactly what every payoff diagram below plots.</p>
+        <div class="calc"><span class="c">// long call, K=100, premium c=5</span>
+breakeven  S* = K + c = 100 + 5 = <b>105</b>   (stock must clear 105 to profit)
+max loss   = −c = <b>−$5</b>                   (S_T ≤ 100 ⇒ call expires worthless)
+max profit = <b>unbounded</b>                  (Π = S_T − 105 climbs $1 for $1)</div>
+        <div class="tryit">Open the <em>Long Call</em> card in the catalog and drag Spot past 105 — the P&amp;L dot crosses zero at
+        the breakeven, then rises dollar-for-dollar with the stock.</div>
+      </div>
+
+      <div class="card">
+        <h3>1.2 · Intrinsic &amp; time value</h3>
+        <p class="tagline">The premium splits into two economically different parts.</p>
+        <div class="f">
+          Intrinsic:&nbsp; <span class="v">V<sup>int</sup> = max(S − K, 0)</span> (call), <span class="v">max(K − S, 0)</span> (put)<br>
+          Time value:&nbsp; <span class="v">V<sup>time</sup> = premium − V<sup>int</sup></span> &nbsp;≥ 0
+        </div>
+        <div class="where"><b>S</b> current spot · <b>K</b> strike · <b>V<sup>int</sup></b> intrinsic value (what it's worth if exercised now) · <b>V<sup>time</sup></b> time value (the rest of the premium)</div>
+        <p class="desc">The time value is what you pay for <em>uncertainty</em>: it is the expected profit of the option's optionality
+        before expiry. It rises with volatility and time, and (see Chapter 3) decays at rate −Θ. In the money (ITM) options have
+        intrinsic value; out of the money (OTM) options are 100% time value.</p>
+        <div class="calc"><span class="c">// ATM call  S=K=100, premium=10.45</span>
+intrinsic  = max(100−100,0) = <b>0</b>     time value = 10.45 − 0 = <b>$10.45</b>  (100% uncertainty)
+<span class="c">// deep-ITM call  S=120, K=100, premium=22</span>
+intrinsic  = max(120−100,0) = <b>20</b>    time value = 22 − 20 = <b>$2</b>       (little optionality left)</div>
+      </div>
+
+      <div class="card">
+        <h3>1.3 · Moneyness</h3>
+        <p class="tagline">Where the strike sits relative to spot.</p>
+        <table class="ft">
+          <tr><th>State</th><th>Call</th><th>Put</th></tr>
+          <tr><td><b>ITM</b> in the money</td><td>S &gt; K</td><td>S &lt; K</td></tr>
+          <tr><td><b>ATM</b> at the money</td><td colspan="2">S ≈ K</td></tr>
+          <tr><td><b>OTM</b> out of the money</td><td>S &lt; K</td><td>S &gt; K</td></tr>
+        </table>
+        <p class="desc">Forward moneyness uses the forward F = S·e<sup>(r−q)T</sup> (e.g. F/K). Standardized by volatility you get
+        <b>d₂</b> from Black–Scholes (Chapter 2): roughly, "how many standard deviations is the strike from the forward".</p>
+        <div class="where"><b>S</b> spot · <b>K</b> strike · <b>F</b> forward price · <b>r</b> risk-free rate · <b>q</b> dividend yield ·
+        <b>T</b> time to expiry · <b>σ</b> volatility · <b>d₂</b> standardized moneyness · <b>N</b> standard-normal CDF</div>
+        <div class="why">Moneyness is just <em>distance from the strike</em>, and d₂ restates that distance in
+        <em>standard-deviation</em> units by dividing by σ√T. N(d₂) then reads it off as a probability. A 1-year ATM option at
+        20% vol has d₂ ≈ 0.15, so N(d₂) ≈ 56% — slightly better than a coin flip to finish in the money.</div>
+      </div>
+
+      <div class="card">
+        <h3>1.4 · Put–call parity (model-free)</h3>
+        <p class="tagline">The single most powerful identity in options.</p>
+        <div class="f">
+          <span class="v">C − P = S·e<sup>−qT</sup> − K·e<sup>−rT</sup></span>
+        </div>
+        <div class="where"><b>C</b> European call price · <b>P</b> European put price · <b>S</b> spot · <b>K</b> strike ·
+        <b>r</b> risk-free rate · <b>q</b> dividend yield · <b>T</b> time to expiry · <b>e<sup>−rT</sup></b> discount factor</div>
+        <div class="fsteps">
+          <b>Proof by replication.</b> No-arbitrage: two portfolios with identical payoffs at expiry must cost the same today.
+          <br>· <b>Portfolio A</b> = 1 call + K·e<sup>−rT</sup> cash (bank account, grows to K at expiry)
+          <br>· <b>Portfolio B</b> = 1 put + e<sup>−qT</sup> shares (reinvest dividends → grows to exactly 1 share at expiry)
+          <br>At expiry <em>both</em> land on max(S_T, K):
+        </div>
+        <div class="calc">S_T ≥ K :  A = (S_T − K) + K = <b>S_T</b>     ·  B = 0 + S_T = <b>S_T</b>   ✓
+S_T &lt; K :  A = 0 + K = <b>K</b>            ·  B = (K − S_T) + S_T = <b>K</b>   ✓</div>
+        <div class="fsteps">Identical payoff ⇒ identical price today ⇒ <b>C + K·e<sup>−rT</sup> = P + S·e<sup>−qT</sup></b>,
+        rearranged to <b>C − P = S·e<sup>−qT</sup> − K·e<sup>−rT</sup></b>.</div>
+        <div class="why">The <em>e<sup>−qT</sup></em> shares are the only subtle step. A stock paying continuous yield q leaks value
+        out as dividends, so to <em>hold one full share at expiry</em> you start with just e<sup>−qT</sup> &lt; 1 shares today and let the
+        reinvested dividends top you up to 1. Set q = 0 and it collapses to "one share".</div>
+        <div class="calc"><span class="c">// parity pins the call–put gap (S=K=100, T=1, r=5%, q=0)</span>
+C − P = S·e<sup>−qT</sup> − K·e<sup>−rT</sup> = 100 − 100·e<sup>−0.05</sup> = 100 − 95.12 = <b>4.88</b>
+<span class="c">// so a $10.45 call and a $5.57 put are mutually consistent (10.45 − 5.57 = 4.88)</span></div>
+        <p class="desc">Consequences: synthetic stock (C − P), synthetic call (P + S), conversions/reversals and box spreads (catalog
+        Chapter 10). The payoff diagrams for box/conversion below are flat <em>because</em> parity holds.</p>
+      </div>
+
+      <div class="card">
+        <h3>1.5 · No-arbitrage bounds</h3>
+        <p class="tagline">Prices must lie inside these fences, or arbitrage exists.</p>
+        <div class="f">
+          <span class="k">European</span><br>
+          C ≥ <span class="v">max( S·e<sup>−qT</sup> − K·e<sup>−rT</sup>, 0 )</span> &nbsp;,&nbsp;
+          C ≤ S·e<sup>−qT</sup><br>
+          P ≥ <span class="v">max( K·e<sup>−rT</sup> − S·e<sup>−qT</sup>, 0 )</span> &nbsp;,&nbsp;
+          P ≤ K·e<sup>−rT</sup><br>
+          <span class="k">American (exercise value is always a floor)</span><br>
+          C<sub>A</sub> ≥ <span class="v">max(S − K, 0)</span> &nbsp;,&nbsp; P<sub>A</sub> ≥ <span class="v">max(K − S, 0)</span>
+        </div>
+        <div class="where"><b>C, P</b> European call/put price · <b>C<sub>A</sub>, P<sub>A</sub></b> American call/put price ·
+        <b>S</b> spot · <b>K</b> strike · <b>r</b> risk-free rate · <b>q</b> dividend yield · <b>T</b> time to expiry</div>
+        <p class="desc">The American bounds come from the <em>right</em> to exercise now: an American option is worth at least its
+        immediate exercise value, so C<sub>A</sub> ≥ C<sub>E</sub> always. These inequalities drive the "early exercise premium"
+        studied in Chapters 7–9.</p>
+        <div class="calc"><span class="c">// European call, S=K=100, T=1, r=5%, q=0</span>
+lower bound = max(S·e<sup>−qT</sup> − K·e<sup>−rT</sup>, 0) = max(100 − 95.12, 0) = <b>4.88</b>
+upper bound = S·e<sup>−qT</sup> = <b>100</b>
+<span class="c">// the BS call (10.45) sits inside [4.88, 100] ✓ — outside this band, free money exists</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 2 · BLACK-SCHOLES ============ -->
+  <section id="bs">
+    <p class="chap">Chapter 2</p>
+    <h2>Black–Scholes–Merton</h2>
+    <p class="sec-sub">The closed-form engine. We derive the PDE, state the solution, and work a full numeric example. Every number
+    below can be reproduced with the live explorer at the end of the chapter (set S=100, K=100, T=1y, r=5%, σ=20%, q=0%).</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>2.1 · Assumptions</h3>
+        <ul class="clean">
+          <li>Underlying follows geometric Brownian motion: <b>dS = μS dt + σS dW</b> (constant μ, σ).</li>
+          <li>No arbitrage; markets are frictionless (no taxes, no transaction costs, no short-sale restrictions).</li>
+          <li>Constant risk-free rate r; continuous dividend yield q.</li>
+          <li>European exercise only (Chapter 7 relaxes this).</li>
+        </ul>
+        <p class="desc">The model's power is that μ (the drift — unknowable) disappears from the price; only r, q, σ, S, K, T remain.
+        That is the heart of <em>risk-neutral valuation</em>.</p>
+        <div class="where"><b>S</b> spot price · <b>μ</b> real-world drift (expected return) · <b>σ</b> volatility · <b>t</b> time · <b>dW</b> Brownian motion (the random shock) · <b>r</b> risk-free rate · <b>q</b> dividend yield</div>
+      </div>
+
+      <div class="card">
+        <h3>2.2 · The Black–Scholes PDE</h3>
+        <p class="tagline">Derivation sketch — hedge away the randomness.</p>
+        <div class="f">
+          ∂V/∂t + ½σ²S²·∂²V/∂S² + (r−q)S·∂V/∂S − rV = 0
+        </div>
+        <div class="where"><b>V(S,t)</b> option value · <b>S</b> spot · <b>t</b> time · <b>σ</b> volatility · <b>r</b> risk-free rate · <b>q</b> dividend yield · <b>Δ</b> = ∂V/∂S shares held in the hedge · <b>Π</b> hedged portfolio value</div>
+        <div class="fsteps">
+          <b>1.</b> Build Π = V − ΔS (option minus Δ shares). Its change, by Itô's lemma:
+          dΠ = (∂V/∂t + ½σ²S²∂²V/∂S²)dt + (∂V/∂S − Δ)dS.<br>
+          <b>2.</b> Choose Δ = ∂V/∂S to kill the random dS term — Π is now riskless.<br>
+          <b>3.</b> No arbitrage ⇒ dΠ = rΠ dt ⇒ <b>∂V/∂t + ½σ²S²∂²V/∂S² = r(V − ΔS)</b> = r(V − S·∂V/∂S), rearranged into the PDE.
+        </div>
+        <p class="desc">Term-by-term: ∂V/∂t is theta (time decay); ½σ²S²∂²V/∂S² is the convexity/gamma term (expected gain from
+        re-hedging); (r−q)S∂V/∂S is the delta term (financing cost of the hedge); rV is the required return.</p>
+        <div class="why">Read it as a <em>budget identity</em>: theta + the gamma windfall + drift financing = the required risk-free
+        return. The option's time-decay (Θ) plus the profit from re-hedging its convexity (½σ²S²Γ) must exactly finance r·V —
+        otherwise there is an arbitrage. This is the same identity that powers gamma scalping in Chapter 6.</div>
+      </div>
+
+      <div class="card">
+        <h3>2.3 · The solution (closed form)</h3>
+        <div class="f">
+          d₁ = [ ln(S/K) + (r − q + ½σ²)·T ] / (σ·√T)<br>
+          d₂ = d₁ − σ·√T
+        </div>
+        <div class="f">
+          <span class="v">C = S·e<sup>−qT</sup>·N(d₁) − K·e<sup>−rT</sup>·N(d₂)</span><br>
+          <span class="v">P = K·e<sup>−rT</sup>·N(−d₂) − S·e<sup>−qT</sup>·N(−d₁)</span>
+        </div>
+        <div class="where"><b>C, P</b> call/put price · <b>S</b> spot · <b>K</b> strike · <b>r</b> risk-free rate · <b>q</b> dividend yield · <b>T</b> time to expiry · <b>σ</b> volatility · <b>N(·)</b> standard-normal CDF · <b>d₁, d₂</b> moneyness in std-devs · <b>ln</b> natural log</div>
+        <div class="fsteps">
+          N(x) = standard normal CDF = ∫<sub>−∞</sub><sup>x</sup> (1/√2π)·e<sup>−u²/2</sup> du.
+          Interpretation: N(d₂) = risk-neutral probability S_T &gt; K (for the call); S·e<sup>−qT</sup>N(d₁) = discounted expected
+          stock received; K·e<sup>−rT</sup>N(d₂) = discounted expected strike paid.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2.4 · Worked example</h3>
+        <p class="tagline">S=100, K=100, T=1, r=5%, σ=20%, q=0.</p>
+        <div class="fsteps">
+          σ√T = 0.20 &nbsp;·&nbsp; (r−q+½σ²)T = 0.07 &nbsp;·&nbsp; d₁ = <b>0.350</b>, d₂ = <b>0.150</b><br>
+          N(d₁)=0.6368, N(d₂)=0.5596, e<sup>−rT</sup>=0.9512 &nbsp;⇒&nbsp; <b>C = 10.45</b>, <b>P = 5.57</b>
+        </div>
+        <details class="sol"><summary>Show every substitution (step by step)</summary><div class="sol-body">
+          <div class="calc"><span class="c">Step 1 — the two pieces inside d₁</span>
+σ√T        = 0.20 × 1        = <b>0.2000</b>   <span class="c">← 1 std-dev of log-return over 1 year</span>
+½σ²        = ½ × 0.20²       = <b>0.0200</b>   <span class="c">← Itô correction (log-drift uses −½σ²; d₁ uses +½σ²)</span>
+(r−q+½σ²)T = (0.05+0.02) × 1 = <b>0.0700</b>
+
+<span class="c">Step 2 — moneyness, in standard deviations</span>
+d₁ = [ ln(100/100) + 0.07 ] / 0.20 = 0.07 / 0.20 = <b>0.350</b>
+d₂ = d₁ − σ√T = 0.350 − 0.200 = <b>0.150</b>
+
+<span class="c">Step 3 — normal CDFs + discount factor</span>
+N(d₁) = N(0.35) = <b>0.6368</b>      N(d₂) = N(0.15) = <b>0.5596</b>
+N(−d₁) = 1 − 0.6368 = <b>0.3632</b>  N(−d₂) = 1 − 0.5596 = <b>0.4404</b>
+e<sup>−rT</sup> = e<sup>−0.05</sup> = <b>0.9512</b>
+
+<span class="c">Step 4 — plug into the closed form  (q=0 ⇒ e<sup>−qT</sup> = 1)</span>
+C = S·N(d₁) − K·e<sup>−rT</sup>·N(d₂)
+  = 100×0.6368 − 100×0.9512×0.5596
+  = 63.68 − 53.23 = <b>$10.45</b>
+P = K·e<sup>−rT</sup>·N(−d₂) − S·N(−d₁)
+  = 100×0.9512×0.4404 − 100×0.3632
+  = 41.89 − 36.32 = <b>$5.57</b></div>
+          <div class="why">N(d₂) = 0.5596 ≈ 56% risk-neutral chance of finishing ITM — sensible for ATM. The call's $10.45 is
+          <em>all</em> time value (ATM intrinsic = 0): that is exactly what σ and T buy you. The put is cheaper because the forward
+          S·e<sup>rT</sup> = 105 &gt; K, so finishing ITM is less likely for the put.</div>
+        </div></details>
+        <div class="calc"><span class="c">// sanity check: put–call parity (Ch 1.4)</span>
+C − P = 10.45 − 5.57 = <b>4.88</b> = 100 − 95.12 = S − K·e<sup>−rT</sup>   ✓</div>
+        <div class="tryit">Set S=100, K=100, T=1, r=5%, σ=20%, q=0 in the explorer below → Call <b>$10.4506</b>, Put <b>$5.5735</b>.
+        Then drop σ to 15% and watch both premiums fall together (less uncertainty = less time value).</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px">2.5 · Live Black–Scholes explorer</h3>
+    <p class="sec-sub">Configurable: S, K, T, r, σ, q. Outputs: call &amp; put prices, parity check, and charts of price and Greeks vs spot.</p>
+    <div class="card">
+      <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="bs-cfg"></div>
+      </div>
+      <div class="outbox" id="bs-out"></div>
+      <div class="two-col">
+        <div class="chart" id="bs-price-chart"></div>
+        <div class="mini-grid" id="bs-greek-charts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 3 · GREEKS ============ -->
+  <section id="greeks">
+    <p class="chap">Chapter 3</p>
+    <h2>The Greeks</h2>
+    <p class="sec-sub">First derivatives of the price with respect to each input (Γ is a second derivative). They are what hedging
+    algorithms trade against (Chapter 6). Formulas below include the dividend-yield terms.</p>
+
+    <div class="card">
+      <table class="ft">
+        <tr><th>Greek</th><th>Definition</th><th>Call</th><th>Put</th><th>Units</th></tr>
+        <tr><td><b>Δ delta</b></td><td>∂V/∂S</td><td>e<sup>−qT</sup>N(d₁)</td><td>−e<sup>−qT</sup>N(−d₁) = e<sup>−qT</sup>(N(d₁)−1)</td><td>shares per option</td></tr>
+        <tr><td><b>Γ gamma</b></td><td>∂²V/∂S²</td><td colspan="2">e<sup>−qT</sup>·φ(d₁) / (S·σ·√T)</td><td>Δ per $1 move</td></tr>
+        <tr><td><b>Θ theta</b></td><td>∂V/∂t</td><td>−<span class="mono">Se<sup>−qT</sup>φ(d₁)σ/(2√T)</span> − rK e<sup>−rT</sup>N(d₂) + qS e<sup>−qT</sup>N(d₁)</td><td>−<span class="mono">Se<sup>−qT</sup>φ(d₁)σ/(2√T)</span> + rK e<sup>−rT</sup>N(−d₂) − qS e<sup>−qT</sup>N(−d₁)</td><td>$ per year</td></tr>
+        <tr><td><b>ν vega</b></td><td>∂V/∂σ</td><td colspan="2">S·e<sup>−qT</sup>·φ(d₁)·√T</td><td>$ per 1 vol point (÷100)</td></tr>
+        <tr><td><b>ρ rho</b></td><td>∂V/∂r</td><td>K·T·e<sup>−rT</sup>N(d₂)</td><td>−K·T·e<sup>−rT</sup>N(−d₂)</td><td>$ per 1% rate (÷100)</td></tr>
+      </table>
+      <div class="where"><b>V</b> option value · <b>S</b> spot · <b>K</b> strike · <b>r</b> risk-free rate · <b>q</b> dividend yield · <b>T</b> time to expiry · <b>σ</b> volatility · <b>t</b> time · <b>N(·)</b> normal CDF · <b>φ(·)</b> normal PDF · <b>d₁, d₂</b> from Ch 2.3</div>
+      <div class="why"><b>Read the Greeks as a sentence:</b> <em>Δ</em> = shares to hold (≈ ITM probability for a call);
+        <em>Γ</em> = how fast Δ moves — the curvature you profit from when re-hedging (peaks ATM, where the kink forms);
+        <em>Θ</em> = the daily bleed, the price you pay to own that curvature; <em>ν</em> = sensitivity to a volatility miss
+        (every long option is long vega); <em>ρ</em> = rate sensitivity (small, except on long-dated puts).</div>
+      <div class="fsteps">
+        φ(x) = N′(x) = e<sup>−x²/2</sup>/√2π (normal PDF). Useful identities: Δ<sub>put</sub> = Δ<sub>call</sub> − e<sup>−qT</sup>;
+        Γ<sub>call</sub> = Γ<sub>put</sub>; Θ and Γ are linked by the PDE:
+        <b>Θ + ½σ²S²Γ = r(V − S·Δ) + qS·Δ</b> (collapses to <b>r(V − S·Δ)</b> when q = 0 — the "theta pays for gamma" identity,
+        Chapter 6). Second-order Greeks (vanna = ∂ν/∂S, volga = ∂ν/∂σ) matter for skew trading and are used in the Vanna–Volga
+        pricing method.
+      </div>
+      <div class="calc"><span class="c">// verify the identity on the ATM call (S=K=100, T=1, σ=20%, r=5%, q=0)</span>
+Θ = −6.41/yr   Γ = 0.0188   Δ = 0.637   V = 10.45
+Θ + ½σ²S²Γ = −6.41 + ½×0.04×100²×0.0188 = −6.41 + <b>3.75</b> = <b>−2.66</b>
+r·(V − S·Δ) = 0.05×(10.45 − 0.637×100) = 0.05×(−53.23) = <b>−2.66</b>   ✓
+<span class="c">// theta (−6.41) nearly pays for gamma (3.75); the −2.66 residual is the financing cost r·(V−ΔS)</span></div>
+    </div>
+
+    <div class="two-col" style="margin-top:16px">
+      <div class="card">
+        <h3>3.1 · Greeks vs implied volatility (live)</h3>
+        <p class="sec-sub" style="margin-bottom:10px">Configure with the same inputs as the BS explorer; each mini-chart shows the Greek across σ (all other inputs from the BS panel).</p>
+        <div class="chart" id="greeks-exp"></div>
+      </div>
+      <div class="card">
+        <h3>3.2 · Theta decay curve (live)</h3>
+        <p class="sec-sub" style="margin-bottom:10px">Time value is not linear — it collapses as expiry approaches. Configurable: S, K, r, σ, q, T_max.</p>
+        <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="theta-cfg"></div>
+        <div class="chart" id="theta-exp"></div>
+        <p class="desc" style="margin-top:8px">Blue = call, green = put, dashed = intrinsic. Note the acceleration near T→0 and that
+        ATM options have the fastest decay (highest |Θ|).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 4 · IMPLIED VOL ============ -->
+  <section id="iv">
+    <p class="chap">Chapter 4</p>
+    <h2>Implied volatility</h2>
+    <p class="sec-sub">Volatility is the only input you cannot observe — so we invert the model. IV is the σ that makes the
+    Black–Scholes price equal the market price. Because price is strictly increasing in σ, the solution is unique.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>4.1 · Inverting the model — Newton–Raphson</h3>
+        <div class="f">
+          σ<sub>n+1</sub> = σ<sub>n</sub> − ( V<sub>BS</sub>(σ<sub>n</sub>) − V<sub>mkt</sub> ) / ν(σ<sub>n</sub>)
+        </div>
+        <div class="where"><b>σ</b> implied volatility (the unknown we solve for) · <b>V<sub>BS</sub>(σ)</b> Black–Scholes price at vol σ · <b>V<sub>mkt</sub></b> observed market price · <b>ν</b> vega = dV/dσ (slope of price vs vol) · <b>n</b> iteration number</div>
+        <div class="fsteps">
+          ν(σ) = vega = S·e<sup>−qT</sup>φ(d₁)√T is the derivative of price w.r.t. σ, so Newton's method takes a tangent step to
+          the root. Start from σ₀ = 0.2 and iterate until |V_BS − V_mkt| &lt; 1e-8. The iteration log in the calculator below shows
+          convergence in ~4–6 steps (quadratic convergence: digits double each step).
+          <br><b>Pitfall:</b> deep OTM options have tiny vega → the correction blows up; practical solvers fall back to bisection
+          when |ν| is small. The implementation here brackets σ ∈ (0, 5) and uses bisection, then Newton-refines.
+        </div>
+        <div class="calc"><span class="c">// find the IV of a 1y ATM call trading at $10.45 (S=K=100, r=5%, q=0) — true σ = 20%</span>
+step 0   σ₀ = 0.300   C(σ₀) = <b>14.23</b>   diff = +3.78   ν = 37.94
+step 1   σ₁ = 0.300 − 3.78 / 37.94 = <b>0.2004</b>   C ≈ 10.46   diff = +0.01
+step 2   σ₂ = 0.2005 − 0.01 / 37.5 ≈ <b>0.2000</b>   diff ≈ 0   ✓
+<span class="c">// each step roughly doubles the correct digits — that is quadratic convergence</span></div>
+        <div class="tryit">In the IV calculator (4.4) set S=100, K=100, T=365d, price=10.45, Call → watch it land on ≈ 20.00% in
+        a handful of iterations, logged step by step.</div>
+      </div>
+
+      <div class="card">
+        <h3>4.2 · The smile, skew and surface</h3>
+        <p class="tagline">If the model were right, all IVs would be equal. Reality is richer.</p>
+        <ul class="clean">
+          <li><b>Volatility smile / skew:</b> OTM puts trade at higher IV than ATM (crash insurance is expensive) — a downward
+          <em>skew</em> in equity markets.</li>
+          <li><b>Term structure:</b> IV varies with expiry (short-dated vol reacts to events, long-dated vol reverts).</li>
+          <li><b>Volatility surface:</b> the 2-D map σ(K, T). Pricing desks calibrate local/stochastic-vol models (Heston,
+          SABR…) so that <em>quoted</em> prices are reproduced before Greeks are computed.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:16px">
+      <div class="card">
+        <h3>4.3 · IV surface explorer (configurable)</h3>
+        <p class="sec-sub" style="margin-bottom:10px">Parametrize the surface and watch the curves. σ(K,T) = σ₀ + a·(m/10) + b·(m/10)² + c·T, where m = (K−S₀)/S₀·100 is the strike's percent distance from spot, a = skew (points per 10% of strike distance), b = convexity (points), c = term slope (points per year). This is exactly what the engine evaluates below.</p>
+        <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="ivsurface-cfg"></div>
+        <div class="chart" id="iv-surface"></div>
+        <div class="outbox" id="ivsurface-out"></div>
+      </div>
+      <div class="card">
+        <h3>4.4 · IV calculator (Newton–Raphson)</h3>
+        <p class="sec-sub" style="margin-bottom:10px">Give it a market price; it returns the IV and shows every iteration.</p>
+        <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="ivcalc-cfg"></div>
+        <div class="outbox" id="ivcalc-out"></div>
+        <div class="chart" id="ivcalc-log"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 5 · NUMERICS ============ -->
+  <section id="numerics">
+    <p class="chap">Chapter 5</p>
+    <h2>Numerical methods — risk-neutral pricing &amp; Monte Carlo</h2>
+    <p class="sec-sub">When there is no closed form (path-dependent options, American exercise), we go back to the definition:
+    the price is the <em>discounted risk-neutral expectation of the payoff</em>.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>5.1 · The pricing integral</h3>
+        <div class="f">
+          V = e<sup>−rT</sup> · E<sup>Q</sup>[ payoff(S_T) ]
+        </div>
+        <div class="where"><b>V</b> option value today · <b>r</b> risk-free rate · <b>T</b> time to expiry · <b>E<sup>Q</sup>[·]</b> expectation under the risk-neutral measure · <b>S_T</b> spot at expiry · <b>e<sup>−rT</sup></b> discount factor</div>
+        <div class="fsteps">
+          Under the risk-neutral measure Q, the stock grows at the risk-free rate (minus dividends):
+          S_T = S·e<sup>(r−q−½σ²)T + σ√T·Z</sup>, Z ~ N(0,1).
+          For a European call this expectation <em>is</em> the Black–Scholes formula:
+          E[(S·e<sup>(r−q−½σ²)T+σ√TZ</sup> − K)⁺] = S·e<sup>(r−q)T</sup>N(d₁) − K·N(d₂) (the lognormal integral).
+        </div>
+        <div class="where"><b>S</b> spot today · <b>r, q, σ, T</b> as above · <b>Z</b> standard-normal random draw (mean 0, var 1) · <b>K</b> strike · <b>N</b> normal CDF</div>
+      </div>
+      <div class="card">
+        <h3>5.2 · Monte Carlo algorithm</h3>
+        <ul class="clean">
+          <li>1. Draw M independent standard normals Zᵢ (Box–Muller transform).</li>
+          <li>2. Simulate S<sub>T,i</sub> = S·e<sup>(r−q−½σ²)T + σ√T·Zᵢ</sup>.</li>
+          <li>3. Compute payoffᵢ, discount: V̂ = e<sup>−rT</sup>·(1/M)Σ payoffᵢ.</li>
+        </ul>
+        <p class="desc">Standard error ≈ s/√M (s = sample std of payoffs) → 10× the paths buys 10× the accuracy, hence
+        variance-reduction tricks (antithetics, control variates, quasi-MC). For American options, plain MC needs a dynamic-programming
+        extension (Longstaff–Schwartz least-squares Monte Carlo) — this guide uses binomial trees and finite differences instead
+        (Chapters 8–9).</p>
+        <div class="calc"><span class="c">// 5 hand-drawn paths, ATM call (S=K=100, T=1, r=5%, σ=20%, q=0); true BS price = 10.45</span>
+S_T = 100·e<sup>(0.03 + 0.20·Z)</sup>     payoff = max(S_T − 100, 0)
+Z = −1.5 → S_T = <b>76.3</b>   payoff = 0
+Z = −0.5 → S_T = <b>93.2</b>   payoff = 0
+Z =  0.0 → S_T = <b>103.0</b>  payoff = 3.05
+Z =  0.5 → S_T = <b>113.9</b>  payoff = 13.88
+Z =  1.5 → S_T = <b>139.1</b>  payoff = 39.10
+mean payoff = 56.03 / 5 = 11.21   →   V̂ = e<sup>−0.05</sup> × 11.21 = <b>$10.66</b>
+<span class="c">// 5 paths give 10.66 (close, but noisy); 20,000 paths in the explorer nail 10.45 — that is s/√M at work</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>5.3 · Monte Carlo explorer (configurable)</h3>
+      <p class="sec-sub" style="margin-bottom:10px">Watch the MC price converge to the Black–Scholes price as paths increase. Seedable for reproducibility.</p>
+      <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="mc-cfg"></div>
+      <div class="outbox" id="mc-out"></div>
+      <div class="two-col">
+        <div class="chart" id="mc-hist"></div>
+        <div class="chart" id="mc-conv"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 6 · DELTA HEDGING ============ -->
+  <section id="hedging">
+    <p class="chap">Chapter 6</p>
+    <h2>Delta hedging &amp; the P&amp;L identity</h2>
+    <p class="sec-sub">The Black–Scholes PDE is built on a continuously rebalanced hedge. In practice hedging is discrete, which
+    creates the P&amp;L every vol trader lives by.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>6.1 · The replication argument</h3>
+        <p class="tagline">Hold Δ = ∂V/∂S shares; the portfolio Π = V − ΔS becomes locally riskless.</p>
+        <div class="f">
+          dΠ = (∂V/∂t + ½σ²S²·∂²V/∂S²) dt &nbsp;=&nbsp; r·Π dt
+        </div>
+        <div class="where"><b>Π</b> hedged portfolio value (option − Δ shares) · <b>V</b> option value · <b>Δ</b> = ∂V/∂S shares held · <b>S</b> spot · <b>r</b> risk-free rate · <b>t</b> time · <b>σ</b> volatility · <b>dΠ</b> instantaneous change in Π</div>
+        <p class="desc">Because Π earns the risk-free rate, the option price is fully determined by r, σ, S, K, T — no drift μ.
+        This is the "no free lunch" argument in its purest form.</p>
+      </div>
+      <div class="card">
+        <h3>6.2 · The gamma/theta identity &amp; P&amp;L of a hedged position</h3>
+        <div class="f">
+          Θ + ½σ²S²Γ = r(V − ΔS)
+        </div>
+        <div class="where"><b>Θ</b> theta (time decay, $/yr) · <b>Γ</b> gamma (curvature) · <b>σ</b> volatility · <b>S</b> spot · <b>r</b> risk-free rate · <b>V</b> option value · <b>Δ</b> delta · <b>σ<sub>R</sub></b> realized vol · <b>σ<sub>I</sub></b> implied vol · <b>Δt</b> a time step · <b>Σ</b> sum over rebalance dates</div>
+        <div class="fsteps">
+          Rearranged: for a delta-hedged long option you <b>pay</b> Θ every day and <b>earn</b> ½σ²S²Γ from re-hedging (gamma
+          scalping). Over the life of the trade, with realized vol σ<sub>R</sub> and hedged at implied vol σ<sub>I</sub>:
+          <br>P&amp;L ≈ <b>½ · Σ Γ<sub>t</sub>·S<sub>t</sub>²·(σ<sub>R</sub>² − σ<sub>I</sub>²)·Δt</b>
+          <br>Positive when realized &gt; implied (you bought vol cheap) — this is exactly the volatility-arbitrage mechanism.
+          Discrete re-hedging adds noise (the "hedging error"), shown in the simulator.
+        </div>
+        <div class="calc"><span class="c">// long ATM call, delta-hedged, Γ ≈ 0.0188, S=100, hedged at σ_I=20%, realized σ_R=25%</span>
+P&amp;L ≈ ½·Γ·S²·(σ_R² − σ_I²)·T
+     = ½ × 0.0188 × 100² × (0.25² − 0.20²) × 1
+     = ½ × 0.0188 × 10000 × 0.0225 = <b>+$2.12</b>
+<span class="c">// realized &gt; implied ⇒ long vol pays ~$2.12 over the year; flip the sign if you sold vol</span></div>
+        <div class="tryit">The hedging simulator (6.3) opens with exactly σ_I=20%, σ_R=25% — run it and watch the delta-hedged P&amp;L
+        hover near +$2 while the unhedged line swings with the spot path.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>6.3 · Delta-hedging simulator (configurable)</h3>
+      <p class="sec-sub" style="margin-bottom:10px">A seeded GBM path with <em>realized</em> volatility σ<sub>R</sub>; the option is priced and hedged at implied vol σ<sub>I</sub>. Rebalance every k days. Compare hedged vs unhedged P&amp;L.</p>
+      <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="hedge-cfg"></div>
+      <div class="outbox" id="hedge-out"></div>
+      <div class="chart" id="hedge-sim"></div>
+    </div>
+  </section>
+
+  <!-- ============ CH 7 · AMERICAN I ============ -->
+  <section id="amer-1">
+    <p class="chap">Chapter 7 · American options — part I</p>
+    <h2>Why early exercise matters</h2>
+    <p class="sec-sub">A European option can only be exercised at expiry; an American option can be exercised at <em>any</em> time.
+    That right has value, so V<sub>A</sub> ≥ V<sub>E</sub>. The interesting question: when is exercising early <em>optimal</em>?</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>7.1 · The value inequality &amp; the early-exercise premium</h3>
+        <div class="f">
+          V<sub>A</sub> ≥ V<sub>E</sub> &nbsp;&nbsp;·&nbsp;&nbsp; premium = <span class="v">V<sub>A</sub> − V<sub>E</sub></span> ≥ 0
+        </div>
+        <div class="where"><b>V<sub>A</sub></b> American option value (exercisable any time) · <b>V<sub>E</sub></b> European option value (exercisable only at expiry) · the <b>premium</b> is the value of early-exercise flexibility</div>
+        <p class="desc">The premium is what you pay (or receive) for the flexibility. It is largest for deep-ITM puts, long maturities
+        and high rates. The binomial explorer in Chapter 8 computes it exactly on a tree; Chapter 9 shows the PDE view.</p>
+      </div>
+      <div class="card">
+        <h3>7.2 · Calls: early exercise is (almost) never optimal</h3>
+        <div class="f">
+          C<sub>A</sub> = C<sub>E</sub> &nbsp;when&nbsp; q = 0
+        </div>
+        <div class="fsteps">
+          Suppose you exercise an ITM call: you pay K now and receive the stock. Better alternatives:
+          <br>· Keep the option and sell it — it still has time value;
+          <br>· If you want the stock, buy it and <b>keep the call as insurance</b>.
+          <br>Either way, exercising throws away the remaining time value. Mathematically, the American floor S − K is
+          <em>below</em> the European value S − K·e<sup>−rT</sup> ≥ ... precisely: C<sub>E</sub> ≥ S − K·e<sup>−rT</sup> &gt; S − K
+          (since e<sup>−rT</sup> &lt; 1), so the intrinsic value never exceeds the European price when q = 0.
+          <br><b>With dividends (q &gt; 0):</b> the stock drops by the dividend at the ex-date; it can be optimal to exercise
+          <em>just before</em> the ex-dividend date to capture the dividend. The binomial tree (Ch. 8) shows this: set q &gt; 0,
+          long T, and watch early-exercise nodes appear.
+        </div>
+      </div>
+      <div class="card">
+        <h3>7.3 · Puts: early exercise IS optimal deep ITM</h3>
+        <div class="f">
+          P<sub>A</sub> &gt; P<sub>E</sub> &nbsp;when the put is deep ITM
+        </div>
+        <div class="fsteps">
+          A deep-ITM put (K ≫ S) has almost no time value left, but exercising gives you <b>cash today</b> instead of at expiry.
+          Cash today earns interest, and the put's remaining upside (further downside in S) is limited by S ≥ 0.
+          The trade-off is solved by the free-boundary problem: exercise when S &lt; S*(t) — the <b>exercise boundary</b>
+          (Chapters 8–9 plot it). Interest rates matter: higher r → earlier exercise (the cash is worth more).
+        </div>
+        <div class="calc"><span class="c">// deep-ITM put: K=100, S=50, T=1, r=5%, σ=20%</span>
+intrinsic (exercise now) = K − S = 100 − 50 = <b>$50.00</b>
+European put (hold→T)   = K·e<sup>−rT</sup>·N(−d₂) − S·N(−d₁) = <b>$45.13</b>
+early-exercise premium  ≥ 50.00 − 45.13 = <b>$4.87</b>
+<span class="c">// $50 today grows to $52.50 at 5% — waiting only hands you $45.13 now, so exercise wins</span></div>
+        <div class="tryit">In the binomial explorer (8.3) set Put, American, K=100, S=50, T=365d, σ=20% → the American price
+        sits at/above $50 while the European reads $45.13; red nodes mark where exercise is optimal.</div>
+      </div>
+      <div class="card">
+        <h3>7.4 · American put–call parity (inequalities)</h3>
+        <p class="tagline">Parity breaks into bounds for American options (q = 0 shown; general case in the appendix).</p>
+        <div class="f">
+          S − K ≤ <span class="v">C<sub>A</sub> − P<sub>A</sub></span> ≤ S − K·e<sup>−rT</sup>
+        </div>
+        <div class="where"><b>S</b> spot · <b>K</b> strike · <b>C<sub>A</sub>, P<sub>A</sub></b> American call/put price · <b>r</b> risk-free rate · <b>T</b> time to expiry · the gap C<sub>A</sub>−P<sub>A</sub> lives in a <em>band</em>, not at a point</div>
+        <div class="fsteps">
+          Lower bound: C<sub>A</sub> ≥ S − K and P<sub>A</sub> ≥ 0 → C<sub>A</sub> − P<sub>A</sub> ≥ S − K.
+          Upper bound: C<sub>A</sub> = C<sub>E</sub> (q=0) and P<sub>A</sub> ≥ P<sub>E</sub> → C<sub>A</sub> − P<sub>A</sub> ≤
+          C<sub>E</sub> − P<sub>E</sub> = S − K·e<sup>−rT</sup>. This is why "conversion" arb on American options has a
+          <em>band</em>, not a point.
+        </div>
+      </div>
+      <div class="card">
+        <h3>7.5 · What actually happens in the market</h3>
+        <ul class="clean">
+          <li><b>US equity &amp; ETF options (CBOE):</b> American-style (early exercise allowed; ITM options are often exercised
+          near ex-dividend dates or at expiry).</li>
+          <li><b>Index options (SPX, NDX, RUT):</b> European-style, cash-settled — no early exercise, no assignment risk, priced
+          with plain Black–Scholes (with dividend yield q for the index).</li>
+          <li><b>Futures options (CME):</b> mostly American-style (e.g. ES, NQ, CL).</li>
+          <li><b>Assignment risk:</b> if you <em>sell</em> an American option, you can be assigned at any time — the "early
+          exercise premium" is paid to you, but you must be ready for early delivery.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 8 · AMERICAN II ============ -->
+  <section id="amer-2">
+    <p class="chap">Chapter 8 · American options — part II</p>
+    <h2>Binomial trees with early exercise</h2>
+    <p class="sec-sub">The standard discrete-time method (Cox–Ross–Rubinstein). It handles American exercise naturally: at every
+    node we compare the continuation value with the immediate exercise value and keep the larger.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>8.1 · The CRR tree</h3>
+        <div class="f">
+          u = e<sup>σ√Δt</sup> &nbsp;,&nbsp; d = e<sup>−σ√Δt</sup> = 1/u<br>
+          p = ( e<sup>(r−q)Δt</sup> − d ) / ( u − d )
+        </div>
+        <div class="where"><b>u, d</b> up/down multipliers per step · <b>p</b> risk-neutral probability of an up move · <b>σ</b> volatility · <b>Δt</b> = T/n one time step · <b>r</b> risk-free rate · <b>q</b> dividend yield · <b>T</b> time to expiry · <b>n</b> number of steps</div>
+        <div class="fsteps">
+          S moves to S·u (prob p, risk-neutral) or S·d (prob 1−p) each step of size Δt = T/n. The tree is <em>recombining</em>:
+          an up-then-down lands on the same node as down-then-up — only n+1 terminal nodes.
+          <br><b>Why these numbers?</b> u and d are chosen so the discrete distribution matches the lognormal's variance:
+          E[S_{t+Δt}] = S·e<sup>(r−q)Δt</sup> and the tree's per-step variance matches σ²Δt. p is the risk-neutral up-probability.
+        </div>
+      </div>
+      <div class="card">
+        <h3>8.2 · Backward induction with the exercise check</h3>
+        <div class="f">
+          V<sub>i</sub><sup>step</sup> = max( e<sup>−rΔt</sup>·(p·V<sub>up</sub> + (1−p)·V<sub>down</sub>), &nbsp; payoff(S<sub>i</sub>) )
+        </div>
+        <div class="where"><b>V<sub>i</sub></b> option value at node i · <b>V<sub>up</sub>, V<sub>down</sub></b> values at the next step's two children · <b>p</b> risk-neutral up-probability · <b>r</b> risk-free rate · <b>Δt</b> step size · <b>S<sub>i</sub></b> spot at node i · <b>payoff</b> intrinsic value if exercised now (the max keeps it only for American options)</div>
+        <div class="fsteps">
+          Start at expiry with V = payoff. Walk backwards. For <b>European</b> options keep only the first term (no exercise check).
+          For <b>American</b> options take the max — the second term "lights up" exactly at the nodes where early exercise is optimal.
+          The tree's price converges to the true continuous-time value as n → ∞ (and to Black–Scholes for European options).
+        </div>
+        <details class="sol"><summary>Walk a 2-step tree by hand (European call)</summary><div class="sol-body">
+          <div class="calc"><span class="c">// 2-step CRR tree, European call (S=K=100, T=1, σ=20%, r=5%, q=0, n=2)</span>
+Δt = 0.5    u = e<sup>0.20·√0.5</sup> = <b>1.1519</b>    d = 1/u = <b>0.8681</b>    p = <b>0.554</b>    e<sup>−rΔt</sup> = <b>0.9753</b>
+
+<span class="c">expiry payoffs  (step 2)</span>
+  S·u² = 132.7  →  max(132.7−100,0) = <b>32.69</b>
+  S      = 100.0 →  0
+  S·d² =  75.4  →  0
+
+<span class="c">step 1  — discount the expected continuation</span>
+  up node (S=115.2):  0.9753·(0.554×32.69 + 0.446×0)        = <b>17.66</b>
+  dn node (S= 86.8):  0.9753·(0.554×0    + 0.446×0)        = <b>0</b>
+
+<span class="c">root  (step 0)</span>
+  V₀ = 0.9753·(0.554×17.66 + 0.446×0)                       = <b>$9.54</b></div>
+          <div class="why">Two steps give $9.54 vs the BS price $10.45 — CRR <em>oscillates</em> and converges from below/above as n
+          grows. Bump the explorer to n=10 (→$10.25) and n=300 (→$10.44) and watch it home in on the BS price ($10.45). For an
+          <em>American</em> put, the same walk adds <code>max(continuation, intrinsic)</code> at every node — those max-outs are
+          the red "exercise" dots.</div>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>8.3 · Binomial explorer (configurable)</h3>
+      <p class="sec-sub" style="margin-bottom:10px">Pick call/put, American/European, and the parameters. Red nodes = early exercise is optimal; blue = hold. Compare tree price, European price and Black–Scholes. Tree delta vs BS delta shows the discretization.</p>
+      <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="bin-cfg"></div>
+      <div class="outbox" id="bin-out"></div>
+      <div class="chart" id="bin-exp"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>8.4 · The exercise boundary S*(t) (configurable)</h3>
+      <p class="sec-sub" style="margin-bottom:10px">Computed from a large binomial tree (n = 300): at each time slice, the boundary is the spot level where exercising is exactly as good as holding. Exercise below the red curve (put) / above the blue curve (call).</p>
+      <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="bound-cfg"></div>
+      <div class="chart" id="bound-exp"></div>
+    </div>
+  </section>
+
+  <!-- ============ CH 9 · AMERICAN III ============ -->
+  <section id="amer-3">
+    <p class="chap">Chapter 9 · American options — part III</p>
+    <h2>PDE / finite differences &amp; practical variations</h2>
+    <p class="sec-sub">The same exercise check lives inside the Black–Scholes PDE: the American value is the solution of a
+    <em>free-boundary problem</em> — the PDE holds where exercise is sub-optimal, and V = payoff on the exercise region.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>9.1 · From PDE to grid</h3>
+        <p class="tagline">Change variables to log spot x = ln(S/K) — the PDE becomes convection–diffusion.</p>
+        <div class="f">
+          ∂V/∂τ = ½σ²·∂²V/∂x² + (r−q−½σ²)·∂V/∂x − rV
+        </div>
+        <div class="where"><b>V</b> option value · <b>τ</b> = T − t time-<em>to</em>-maturity (runs 0→T, marched forward) · <b>x</b> = ln(S/K) log-spot · <b>σ</b> volatility · <b>r</b> risk-free rate · <b>q</b> dividend yield · <b>Δx, Δτ</b> grid spacings</div>
+        <div class="fsteps">
+          τ = time to maturity (τ = 0 at expiry). Discretize x on a grid {x<sub>i</sub>} with spacing Δx and τ on {τ<sub>j</sub>} with
+          spacing Δτ. Approximate ∂²V/∂x² ≈ (V<sub>i+1</sub> − 2V<sub>i</sub> + V<sub>i−1</sub>)/Δx² and ∂V/∂x by a central
+          difference. Marching forward in τ with the explicit Euler scheme:
+          <br>V<sub>i</sub><sup>j+1</sup> = V<sub>i</sub><sup>j</sup> + Δτ·[½σ²·(V<sub>i+1</sub>−2V<sub>i</sub>+V<sub>i−1</sub>)/Δx²
+          + (r−q−½σ²)·(V<sub>i+1</sub>−V<sub>i−1</sub>)/(2Δx) − r·V<sub>i</sub>]
+          <br><b>American check:</b> after each step, V = max(V, intrinsic) — the exercise region is where the intrinsic value
+          dominates. Stability requires Δτ ≤ Δx²/(σ² + |r−q−½σ²|·Δx); the code enforces it by choosing enough time steps.
+        </div>
+        <div class="calc"><span class="c">// FD default grid: N=200, σ=25%, r=5%, q=0  →  dx=0.032, μ=r−q−½σ²=0.0188</span>
+Δτ_max = 0.45·dx²/(σ² + |μ|·dx) = 0.45×0.032²/(0.0625 + 0.0006) ≈ <b>0.0073</b>
+<span class="c">// for T=0.5y the engine auto-selects M = ⌈0.5 / 0.0073⌉ ≈ 69 time steps — too few and the grid blows up</span></div>
+      </div>
+      <div class="card">
+        <h3>9.2 · Variations &amp; practical notes</h3>
+        <ul class="clean">
+          <li><b>Heatmap (right):</b> option value across (S, t). The bright edge is the exercise boundary — where V touches intrinsic.</li>
+          <li><b>Index vs equity:</b> SPX is European (cash-settled) → price with BS directly; SPY is American → binomial/FD (or a
+          fast approximation).</li>
+          <li><b>Approximations</b> for American prices when a tree is too slow: Barone-Adesi–Whaley (quadratic), Bjerksund–Stensland,
+          and trinomial trees (faster convergence than CRR).</li>
+          <li><b>Ex-dividend behavior:</b> for calls, exercise just before the ex-date if the dividend exceeds the remaining time
+          value; put-call parity then fails in the usual direction.</li>
+          <li><b>Early exercise and interest rates:</b> higher r makes the put boundary rise (exercise earlier) and removes call
+          boundaries (q=0).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>9.3 · Finite-difference explorer (configurable)</h3>
+      <p class="sec-sub" style="margin-bottom:10px">Explicit scheme on a 200-point log-spot grid. Heatmap = option value; the white line = exercise boundary. Compare American vs European prices at (S,K).</p>
+      <div class="cfg-body" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px" id="fd-cfg"></div>
+      <div class="outbox" id="fd-out"></div>
+      <div class="two-col">
+        <div class="chart" id="fd-exp"></div>
+        <div class="card">
+          <div class="outbox" id="fd-out2"></div>
+          <div class="chart" id="fd-payoff"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 10 · EXECUTION ============ -->
+  <section id="execution">
+    <p class="chap">Chapter 10</p>
+    <h2>Execution &amp; market structure</h2>
+    <p class="sec-sub">Algorithms must also decide <em>how</em> to trade in illiquid, multi-leg markets.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>10.1 · Options market making</h3>
+        <p class="tagline">Automated two-sided quoting around fair value.</p>
+        <svg class="alg-svg" viewBox="0 0 360 170" role="img" aria-label="Bid ask spread around mid price">
+          <line x1="50" y1="85" x2="320" y2="85" stroke="#4ea1ff" stroke-width="1.6"/>
+          <line x1="70" y1="55" x2="300" y2="55" stroke="#2ecc71" stroke-width="1.6"/>
+          <line x1="70" y1="115" x2="300" y2="115" stroke="#ff5d5d" stroke-width="1.6"/>
+          <path d="M 300 55 l -8 -4 l 2 8 z" fill="#2ecc71"/><path d="M 300 115 l -8 4 l 2 -8 z" fill="#ff5d5d"/>
+          <text x="305" y="52" class="lbl">ask</text><text x="305" y="112" class="lbl">bid</text>
+          <text x="290" y="88" class="lbl">mid</text>
+          <path d="M 200 62 v 46" stroke="#33405a" stroke-dasharray="3 3"/>
+          <text x="150" y="30" class="lbl">spread = compensation for inventory risk</text>
+        </svg>
+        <p class="desc">Quotes are built as mid (from the pricing engine) ± half-spread; the spread widens with volatility and
+        inventory. Most retail "bid/ask friction" is this spread.</p>
+        <div class="calc"><span class="c">// option mid = $5.00, quoted $4.90 / $5.10  (spread $0.20, half-spread $0.10)</span>
+buy 10 contracts (1,000 shares) at the $5.10 ask:
+  immediate cost vs mid = $0.10 × 1,000 = <b>$100</b>   <span class="c">← the half-spread "tax"</span>
+round-trip (buy now, sell later) ≈ <b>$200</b>   <span class="c">← what "bid/ask friction" really costs</span></div>
+        <div class="why">This is why slicing algos (10.2) and limit orders matter: crossing the spread with a market order hands the
+        maker the half-spread on every fill. On a 20-leg book, that tax compounds fast.</div>
+      </div>
+      <div class="card">
+        <h3>10.2 · Slicing algos: TWAP / VWAP / IS</h3>
+        <p class="tagline">Break large orders into small pieces to hide intent.</p>
+        <svg class="alg-svg" viewBox="0 0 360 170" role="img" aria-label="TWAP execution against price path">
+          <path d="M 30 40 C 100 80 150 30 200 90 C 250 130 290 90 330 120" fill="none" stroke="#33405a" stroke-width="2"/>
+          <line x1="30" y1="40" x2="330" y2="120" stroke="#4ea1ff" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="30" cy="40" r="3" fill="#4ea1ff"/><circle cx="105" cy="63" r="3" fill="#4ea1ff"/>
+          <circle cx="180" cy="86" r="3" fill="#4ea1ff"/><circle cx="255" cy="109" r="3" fill="#4ea1ff"/><circle cx="330" cy="132" r="3" fill="#4ea1ff"/>
+          <text x="140" y="28" class="lbl">market price</text>
+          <text x="230" y="140" class="lbl">TWAP target line</text>
+        </svg>
+        <p class="desc">For multi-leg strategies, each leg is sliced with TWAP/VWAP and routed across exchanges (OPRA feeds).
+        Execution quality is the difference between a backtest and a live book.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CH 11 · CATALOG ============ -->
+  <section id="catalog">
+    <p class="chap">Chapter 11</p>
+    <h2>Strategy catalog — 20 configurable payoff diagrams</h2>
+    <p class="sec-sub">Every strategy below has a <strong>full control panel</strong>: edit each leg's strike (and premium), then
+    choose how premiums are set — <b>Manual</b> (type any premium) or <b>BS from IV</b> (premiums are priced by Black–Scholes at the
+    current spot with your IV, T, r and q). The position Greeks (Δ, Γ, Θ/day, ν/vol-pt) are computed live from the Black–Scholes
+    model. Payoff diagrams show P&amp;L per share at expiration, excluding commissions.</p>
+    <div class="legend">
+      <span><i style="background:rgba(46,204,113,.35)"></i>profit</span>
+      <span><i style="background:rgba(255,93,93,.35)"></i>loss</span>
+      <span><i style="background:var(--accent);height:3px;vertical-align:middle"></i>payoff</span>
+      <span><i style="background:transparent;border-bottom:2px dashed var(--dim);height:2px"></i>strike</span>
+      <span><i style="background:var(--amber);height:4px;border-radius:50%;width:4px"></i>breakeven</span>
+    </div>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <!-- ============ APPENDIX ============ -->
+  <section id="appendix">
+    <p class="chap">Appendix</p>
+    <h2>Formula reference &amp; sources</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>A.1 · Quick reference</h3>
+        <table class="ft">
+          <tr><th>Quantity</th><th>Formula</th></tr>
+          <tr><td>Payoff (long call)</td><td class="mono">max(S − K, 0)</td></tr>
+          <tr><td>Payoff (long put)</td><td class="mono">max(K − S, 0)</td></tr>
+          <tr><td>Put–call parity</td><td class="mono">C − P = S e^{−qT} − K e^{−rT}</td></tr>
+          <tr><td>d₁</td><td class="mono">[ln(S/K) + (r−q+σ²/2)T] / (σ√T)</td></tr>
+          <tr><td>d₂</td><td class="mono">d₁ − σ√T</td></tr>
+          <tr><td>BS call</td><td class="mono">S e^{−qT} N(d₁) − K e^{−rT} N(d₂)</td></tr>
+          <tr><td>BS put</td><td class="mono">K e^{−rT} N(−d₂) − S e^{−qT} N(−d₁)</td></tr>
+          <tr><td>CRR u / d</td><td class="mono">e^{±σ√Δt}</td></tr>
+          <tr><td>CRR p</td><td class="mono">(e^{(r−q)Δt} − d)/(u − d)</td></tr>
+          <tr><td>American put bound</td><td class="mono">P_A ≥ max(K−S, 0)</td></tr>
+          <tr><td>American call bound</td><td class="mono">C_A ≥ max(S−K, 0)</td></tr>
+          <tr><td>American parity (q=0)</td><td class="mono">S − K ≤ C_A − P_A ≤ S − K e^{−rT}</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>A.2 · Sources &amp; further reading</h3>
+        <ul class="clean">
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/Valuation_of_options">Valuation of options</a></li>
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/Black%E2%80%93Scholes_model">Black–Scholes model</a></li>
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/Greeks_(finance)">Greeks (finance)</a></li>
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/Binomial_options_pricing_model">Binomial options pricing model</a></li>
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/Volatility_arbitrage">Volatility arbitrage</a></li>
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/Correlation_trading">Correlation / dispersion trading</a></li>
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/American_option">American option</a>; <a href="https://en.wikipedia.org/wiki/Option_time_value">Option time value</a></li>
+          <li>QuantConnect — <a href="https://www.quantconnect.com/docs/v2/writing-algorithms/trading-and-orders/option-strategies">Option Strategies (LEAN)</a></li>
+          <li>Hull, <em>Options, Futures and Other Derivatives</em>; Gatheral, <em>The Volatility Surface</em></li>
+        </ul>
+        <p class="note"><strong>Disclaimer:</strong> educational reference only, not investment advice. Options trading involves
+        substantial risk; diagrams use illustrative numbers, not market data.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Self-contained HTML — no network needed. The mathematical core (<code>/*P-CORE*/</code>) is pure JavaScript, unit-tested
+    (Black–Scholes against published values, IV round-trips, tree convergence, parity, Monte Carlo).</p>
+  </footer>
+</div>
+
+<script>
+// P-CORE-START (pure math engine — no DOM, kept unit-testable)
+
+/* ---------- normal distribution ---------- */
+function normPDF(x){ return Math.exp(-0.5*x*x)/Math.sqrt(2*Math.PI); }
+function normCDF(x){ // Abramowitz & Stegun 7.1.26, error <= 7.5e-8
+  var t = 1/(1+0.2316419*Math.abs(x));
+  var d = 0.3989422804014327*Math.exp(-x*x/2);
+  var p = d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return x > 0 ? 1-p : p;
+}
+
+/* ---------- Black-Scholes ---------- */
+function bsD1(S,K,T,r,sig,q){ return (Math.log(S/K)+(r-q+sig*sig/2)*T)/(sig*Math.sqrt(T)); }
+function bsPrice(S,K,T,r,sig,q,isCall){
+  if (T <= 0) return isCall ? Math.max(S-K,0) : Math.max(K-S,0);
+  var d1 = bsD1(S,K,T,r,sig,q), d2 = d1 - sig*Math.sqrt(T);
+  var eqt = Math.exp(-q*T), ert = Math.exp(-r*T);
+  return isCall ? S*eqt*normCDF(d1) - K*ert*normCDF(d2)
+                : K*ert*normCDF(-d2) - S*eqt*normCDF(-d1);
+}
+function bsGreeks(S,K,T,r,sig,q,isCall){
+  if (T <= 0){
+    return { delta: isCall ? (S>K?1:0) : (S<K?-1:0), gamma: 0, theta: 0, vega: 0, rho: 0 };
+  }
+  var d1 = bsD1(S,K,T,r,sig,q), d2 = d1 - sig*Math.sqrt(T);
+  var pdf = normPDF(d1), eqt = Math.exp(-q*T), ert = Math.exp(-r*T);
+  var nd1 = normCDF(d1), nd2 = normCDF(d2);
+  var delta, theta, rho;
+  if (isCall){
+    delta = eqt*nd1;
+    theta = -S*eqt*pdf*sig/(2*Math.sqrt(T)) - r*K*ert*nd2 + q*S*eqt*nd1;
+    rho   =  K*T*ert*nd2;
+  } else {
+    delta = -eqt*normCDF(-d1);
+    theta = -S*eqt*pdf*sig/(2*Math.sqrt(T)) + r*K*ert*normCDF(-d2) - q*S*eqt*normCDF(-d1);
+    rho   = -K*T*ert*normCDF(-d2);
+  }
+  var gamma = eqt*pdf/(S*sig*Math.sqrt(T));
+  var vega  = S*eqt*pdf*Math.sqrt(T);
+  return { delta: delta, gamma: gamma, theta: theta, vega: vega, rho: rho };
+}
+
+/* ---------- implied volatility ---------- */
+function impliedVol(target, S,K,T,r,q,isCall){
+  if (!(target > 0) || !(T > 0) || !isFinite(target)) return NaN;
+  var lo = 1e-4, hi = 5;
+  for (var i = 0; i < 200; i++){
+    var mid = (lo+hi)/2;
+    var p = bsPrice(S,K,T,r,mid,q,isCall);
+    if (Math.abs(p-target) < 1e-10) return mid;
+    if (p < target) lo = mid; else hi = mid;
+  }
+  var sig = (lo+hi)/2;
+  for (var j = 0; j < 30; j++){
+    var g = bsGreeks(S,K,T,r,sig,q,isCall);
+    if (Math.abs(g.vega) < 1e-12) break;
+    var diff = bsPrice(S,K,T,r,sig,q,isCall) - target;
+    sig -= diff/g.vega;
+    if (sig < 1e-4) sig = 1e-4; if (sig > 5) sig = 5;
+    if (Math.abs(diff) < 1e-10) break;
+  }
+  return sig;
+}
+function ivWithLog(target, S,K,T,r,q,isCall){
+  var log = [];
+  if (!(target > 0) || !(T > 0)) return { iv: NaN, log: log };
+  var sig = 0.2;
+  for (var i = 0; i < 40; i++){
+    var price = bsPrice(S,K,T,r,sig,q,isCall);
+    var diff = price - target;
+    log.push({ n: i, sig: sig, price: price, diff: diff });
+    if (Math.abs(diff) < 1e-9) return { iv: sig, log: log };
+    var vega = bsGreeks(S,K,T,r,sig,q,isCall).vega;
+    if (Math.abs(vega) < 1e-12){ // degenerate (deep OTM) -> bisection fallback
+      var lo = 1e-4, hi = 5;
+      for (var b = 0; b < 200; b++){
+        var mid = (lo+hi)/2;
+        if (bsPrice(S,K,T,r,mid,q,isCall) < target) lo = mid; else hi = mid;
+      }
+      return { iv: (lo+hi)/2, log: log };
+    }
+    sig -= diff/vega;
+    if (sig < 1e-4) sig = 1e-4; if (sig > 5) sig = 5;
+  }
+  return { iv: sig, log: log };
+}
+
+/* ---------- RNG / GBM ---------- */
+function lcg(seed){ var s = (seed>>>0) || 1; return function(){ s = (s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function gaussBM(rnd){
+  var u = 0, v = 0;
+  while (u === 0) u = rnd();
+  while (v === 0) v = rnd();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+function gbmPath(S,T,r,sig,q,seed,n){
+  var rnd = lcg(seed), dt = T/n, drift = (r-q-sig*sig/2)*dt, vol = sig*Math.sqrt(dt);
+  var path = [S];
+  for (var i = 0; i < n; i++) path.push(path[i]*Math.exp(drift + vol*gaussBM(rnd)));
+  return path;
+}
+
+/* ---------- Monte Carlo ---------- */
+function monteCarlo(S,K,T,r,sig,q,isCall,nPaths,seed){
+  var rnd = lcg(seed), sum = 0, sum2 = 0, payoffs = [];
+  var drift = (r-q-sig*sig/2)*T, vol = sig*Math.sqrt(T), disc = Math.exp(-r*T);
+  for (var i = 0; i < nPaths; i++){
+    var sT = S*Math.exp(drift + vol*gaussBM(rnd));
+    var pay = isCall ? Math.max(sT-K,0) : Math.max(K-sT,0);
+    payoffs.push(pay);
+    sum += pay; sum2 += pay*pay;
+  }
+  var mean = sum/nPaths;
+  var variance = (sum2 - sum*sum/nPaths)/(nPaths-1);
+  var sd = Math.sqrt(Math.max(variance,0));
+  return { price: mean*disc, se: sd*disc/Math.sqrt(nPaths), payoffs: payoffs };
+}
+function mcConvergence(S,K,T,r,sig,q,isCall,nPaths,seed,chunks){
+  chunks = chunks || 200;
+  var per = Math.max(1, Math.floor(nPaths/chunks));
+  var rnd = lcg(seed), drift = (r-q-sig*sig/2)*T, vol = sig*Math.sqrt(T), disc = Math.exp(-r*T);
+  var sum = 0, done = 0, out = [];
+  for (var c = 0; c < chunks; c++){
+    var s2 = 0;
+    for (var i = 0; i < per; i++){
+      var sT = S*Math.exp(drift + vol*gaussBM(rnd));
+      s2 += (isCall ? Math.max(sT-K,0) : Math.max(K-sT,0));
+    }
+    sum += s2; done += per;
+    out.push([done, sum/done*disc]);
+  }
+  return out;
+}
+
+/* ---------- delta-hedging simulation ---------- */
+function deltaHedgeSim(S,K,T,r,iv,realSig,q,steps,rebalEvery,seed,isCall){
+  var path = gbmPath(S,T,r,realSig,q,seed,steps);
+  var dt = T/steps, C0 = bsPrice(S,K,T,r,iv,q,isCall);
+  var t = [0], hedged = [0], unhedged = [0];
+  var hedgePL = 0, prevRebal = 0;
+  var heldDelta = bsGreeks(S,K,T,r,iv,q,isCall).delta;
+  for (var i = 1; i <= steps; i++){
+    var ti = i*dt, Si = path[i];
+    hedgePL -= heldDelta*(Si - path[prevRebal]);
+    if (i % rebalEvery === 0){
+      heldDelta = bsGreeks(Si,K,T-ti,r,iv,q,isCall).delta;
+      prevRebal = i;
+    }
+    var C = bsPrice(Si,K,T-ti,r,iv,q,isCall);
+    t.push(ti); hedged.push(C - C0 + hedgePL); unhedged.push(C - C0);
+  }
+  return { t: t, path: path, hedged: hedged, unhedged: unhedged };
+}
+
+/* ---------- CRR binomial tree (American + European) ---------- */
+function binomialTree(S,K,T,r,sig,q,isCall,nSteps,american,store){
+  store = (store !== false);
+  if (T <= 0 || nSteps < 1){
+    var iv0 = isCall ? Math.max(S-K,0) : Math.max(K-S,0);
+    return { american: iv0, european: iv0, premium: 0, dt: 0, u: 1, d: 1, p: 0,
+             exCount: 0, delta: isCall ? (S>K?1:0) : (S<K?-1:0), gamma: 0,
+             boundary: [], spots: [], vals: [], exFlag: [] };
+  }
+  var dt = T/nSteps;
+  var u = Math.exp(sig*Math.sqrt(dt)), d = 1/u;
+  var p = (Math.exp((r-q)*dt) - d)/(u - d);
+
+  function run(am){
+    var vals = [];
+    var spotsAll = store ? [] : null, valsAll = store ? [] : null, exAll = store ? [] : null;
+    for (var j = 0; j <= nSteps; j++){
+      var sN = S*Math.pow(u,j)*Math.pow(d,nSteps-j);
+      vals.push(isCall ? Math.max(sN-K,0) : Math.max(K-sN,0));
+    }
+    if (store){
+      var tSpot = [], tEx = [];
+      for (var jj = 0; jj <= nSteps; jj++){
+        tSpot.push(S*Math.pow(u,jj)*Math.pow(d,nSteps-jj));
+        tEx.push(false); // expiry: exercise is just the payoff, not "early"
+      }
+      spotsAll.push(tSpot); valsAll.push(vals.slice()); exAll.push(tEx);
+    }
+    var exCount = 0, step1 = null, step2 = null, boundary = [];
+    for (var step = nSteps-1; step >= 0; step--){
+      var next = [], nSpots = store ? [] : null, nEx = store ? [] : null;
+      var exBoundary = null;
+      for (var i = 0; i <= step; i++){
+        var sNode = S*Math.pow(u,i)*Math.pow(d,step-i);
+        var cont = (p*vals[i+1] + (1-p)*vals[i])*Math.exp(-r*dt);
+        var ex = isCall ? Math.max(sNode-K,0) : Math.max(K-sNode,0);
+        var v = am ? Math.max(cont, ex) : cont;
+        next.push(v);
+        if (store){ nSpots.push(sNode); nEx.push(am && ex > cont + 1e-9); }
+        if (am && ex > cont + 1e-9){
+          exCount++;
+          if (isCall){ if (exBoundary === null || sNode < exBoundary) exBoundary = sNode; }
+          else { if (exBoundary === null || sNode > exBoundary) exBoundary = sNode; }
+        }
+      }
+      if (step === 1) step1 = next.slice();
+      if (step === 2) step2 = next.slice();
+      if (am && exBoundary !== null) boundary.push({ t: step*dt, S: exBoundary });
+      vals = next;
+      if (store){ spotsAll.unshift(nSpots); valsAll.unshift(next); exAll.unshift(nEx); }
+    }
+    // delta & gamma from one/two-step continuation values
+    var delta = 0, gamma = 0;
+    if (step1){
+      delta = (step1[1] - step1[0])/(S*(u - d));
+      if (step2){
+        var g1 = (step2[2] - step2[1])/(S*u*(u-d));
+        var g2 = (step2[1] - step2[0])/(S*d*(u-d));
+        gamma = (g1 - g2)/((S*(u*u - d*d))/2);
+      }
+    }
+    return { price: vals[0], step1: step1, step2: step2, exCount: exCount,
+             delta: delta, gamma: gamma, boundary: boundary,
+             spots: spotsAll, vals: valsAll, exFlag: exAll };
+  }
+  var rA = run(american), rE = run(false);
+  return { american: rA.price, european: rE.price,
+           premium: american ? (rA.price - rE.price) : 0,
+           dt: dt, u: u, d: d, p: p,
+           exCount: rA.exCount, delta: rA.delta, gamma: rA.gamma,
+           boundary: rA.boundary, spots: rA.spots, vals: rA.vals, exFlag: rA.exFlag };
+}
+
+/* ---------- explicit finite differences (log-spot grid) ---------- */
+function fdPrice(S,K,T,r,sig,q,isCall,american,N){
+  N = N || 200;
+  var xmin = -3.2, xmax = 3.2, dx = (xmax-xmin)/N;
+  var mu = r - q - sig*sig/2;
+  var dtMax = 0.45*dx*dx/(sig*sig + Math.abs(mu)*dx);
+  var M = Math.max(10, Math.ceil(T/Math.max(dtMax, 1e-12)));
+  var dt = T/M;
+  function run(am){
+    var V = [];
+    for (var i = 0; i <= N; i++){
+      var s0 = K*Math.exp(xmin + i*dx);
+      V.push(isCall ? Math.max(s0-K,0) : Math.max(K-s0,0));
+    }
+    var boundary = [], heat = [];
+    var sampleEvery = Math.max(1, Math.floor(M/24));
+    for (var j = 1; j <= M; j++){
+      var tau = j*dt, Vn = [];
+      for (var i2 = 1; i2 < N; i2++){
+        var d2 = (V[i2+1] - 2*V[i2] + V[i2-1])/(dx*dx);
+        var d1 = (V[i2+1] - V[i2-1])/(2*dx);
+        Vn.push(V[i2] + dt*(0.5*sig*sig*d2 + mu*d1 - r*V[i2]));
+      }
+      Vn.unshift(V[0]); Vn.push(V[N]);
+      if (am){
+        var exB = null;
+        for (var i3 = 0; i3 <= N; i3++){
+          var s3 = K*Math.exp(xmin + i3*dx);
+          var ex = isCall ? Math.max(s3-K,0) : Math.max(K-s3,0);
+          if (ex > Vn[i3] + 1e-12){
+            Vn[i3] = ex;
+            if (isCall){ if (exB === null || s3 < exB) exB = s3; }
+            else { exB = s3; }
+          }
+        }
+        if (exB !== null) boundary.push({ tau: tau, S: exB });
+      }
+      V = Vn;
+      if (j % sampleEvery === 0){
+        var row = [];
+        for (var si = 0; si <= N; si += Math.ceil(N/60)) row.push(V[si]);
+        heat.push({ tau: tau, values: row });
+      }
+    }
+    var x0 = Math.log(S/K), idx = (x0 - xmin)/dx;
+    var loI = Math.floor(idx), hiI = Math.ceil(idx), price;
+    if (loI < 0) price = V[0]; else if (hiI > N) price = V[N];
+    else { var f = idx - loI; price = V[loI]*(1-f) + V[hiI]*f; }
+    return { price: price, boundary: boundary, heat: heat, V: V };
+  }
+  var rA = run(american), rE = run(false);
+  var Sgrid = [];
+  for (var g = 0; g <= N; g++) Sgrid.push(K*Math.exp(xmin + g*dx));
+  return { american: rA.price, european: rE.price, heat: rA.heat,
+           boundary: rA.boundary, V: rA.V, Sgrid: Sgrid };
+}
+
+/* ---------- payoff engine (strategies) ---------- */
+function legPayoff(spot, leg){
+  if (leg.type === 'stock') return leg.qty * (spot - leg.price);
+  var intrinsic = leg.type === 'call' ? Math.max(spot - leg.strike, 0) : Math.max(leg.strike - spot, 0);
+  return leg.qty * (intrinsic - leg.premium);
+}
+function positionPayoff(spot, legs){
+  var s = 0;
+  for (var i = 0; i < legs.length; i++) s += legPayoff(spot, legs[i]);
+  return s;
+}
+function curveData(legs, n){
+  n = n || 240;
+  var xs = [];
+  for (var i = 0; i < legs.length; i++){
+    if (legs[i].strike != null) xs.push(legs[i].strike);
+    if (legs[i].price  != null) xs.push(legs[i].price);
+  }
+  var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+  var span = (hi - lo) || 10;
+  var center = (lo + hi) / 2;
+  if (center > 0 && span < center * 0.45) span = center * 0.45; // keep ≥~±20% view so the payoff shape, breakeven and "unlimited" regions stay visible
+  var scanPts = [];
+  var sx0 = lo - 3*span, sx1 = hi + 3*span;
+  for (var j = 0; j <= n; j++){
+    var sxx = sx0 + (sx1 - sx0)*j/n;
+    scanPts.push([sxx, positionPayoff(sxx, legs)]);
+  }
+  var bes = breakevens(scanPts);
+  var x0 = lo - span*0.45, x1 = hi + span*0.45;
+  if (bes.length){
+    var minB = Math.min.apply(null, bes), maxB = Math.max.apply(null, bes);
+    var pad = span*0.15;
+    if (minB - pad < x0) x0 = minB - pad;
+    if (maxB + pad > x1) x1 = maxB + pad;
+  }
+  var pts = [], yMin = 0, yMax = 0;
+  for (var k = 0; k <= n; k++){
+    var x = x0 + (x1 - x0)*k/n;
+    var y = positionPayoff(x, legs);
+    pts.push([x, y]);
+    if (y < yMin) yMin = y;
+    if (y > yMax) yMax = y;
+  }
+  var y0 = Math.min(0, yMin), y1 = Math.max(0, yMax);
+  if (y1 - y0 < 1e-9) y1 = y0 + 1;
+  return { pts: pts, x0: x0, x1: x1, y0: y0, y1: y1 };
+}
+function breakevens(pts){
+  var out = [];
+  for (var i = 0; i < pts.length - 1; i++){
+    var a = pts[i][1], b = pts[i+1][1];
+    if ((a <= 0 && b >= 0) || (a >= 0 && b <= 0)){
+      var xb = Math.abs(b - a) < 1e-12 ? pts[i][0]
+                                      : pts[i][0] - a*(pts[i+1][0] - pts[i][0])/(b - a);
+      if (out.length === 0 || Math.abs(xb - out[out.length-1]) > 1e-3) out.push(xb);
+    }
+  }
+  return out;
+}
+function netCashflow(legs){
+  // positive = cash received (credit), negative = cash paid (debit)
+  var s = 0;
+  for (var i = 0; i < legs.length; i++) s += legs[i].qty * (legs[i].premium || 0);
+  return -s;
+}
+// P-CORE-END
+</script>
+
+<script>
+/* ============================================================
+   UI layer — configurable explorers + strategy catalog
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function v(id){ var e = $(id); return e ? parseFloat(e.value) : NaN; }
+function numRow(id, label, val, step, min, max){
+  return '<label class="cfg-row"><span>'+label+'</span><input type="number" id="'+id+'" value="'+val+'" step="'+step+'"'+
+    (min != null ? ' min="'+min+'"' : '') + (max != null ? ' max="'+max+'"' : '') + '></label>';
+}
+function segRow(name, options, checked){
+  var h = '<div class="mode-row">';
+  options.forEach(function(o){
+    h += '<label><input type="radio" name="'+name+'" value="'+o[0]+'"'+(String(o[0]) === String(checked) ? ' checked' : '')+'><span>'+o[1]+'</span></label>';
+  });
+  return h + '</div>';
+}
+function bindCfg(cfgId, fn){
+  var c = $(cfgId);
+  if (!c) return;
+  c.addEventListener('input', fn);
+  c.addEventListener('change', fn);
+  fn();
+}
+
+/* ---------- generic line chart ---------- */
+function lineChartSVG(o){
+  var W = o.W || 470, H = o.H || 300, M = o.M || 44;
+  var x0 = o.xmin, x1 = o.xmax, y0 = o.ymin, y1 = o.ymax;
+  if (x0 == null || x1 == null){
+    x0 = 1e18; x1 = -1e18;
+    o.series.forEach(function(se){ se.pts.forEach(function(p){ if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; }); });
+    if (x1 <= x0){ x1 = x0 + 1; }
+    var px = (x1 - x0) * 0.06; x0 -= px; x1 += px;
+  }
+  if (y0 == null || y1 == null){
+    y0 = 1e18; y1 = -1e18;
+    o.series.forEach(function(se){ se.pts.forEach(function(p){ if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); });
+    if (y1 <= y0){ y1 = y0 + 1; }
+    var py = (y1 - y0) * 0.08; y0 -= py; y1 += py;
+  }
+  if (o.hline != null){ if (y0 > o.hline) y0 = o.hline; if (y1 < o.hline) y1 = o.hline; }
+  var X = function(x){ return M + (x - x0)/(x1 - x0) * (W - 2*M); };
+  var Y = function(y){ return (H - M) - (y - y0)/(y1 - y0) * (H - 2*M); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  for (var g = 0; g <= 4; g++){
+    var gy = y0 + (y1 - y0) * g / 4;
+    s += '<line x1="' + M + '" y1="' + Y(gy).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(gy).toFixed(1) + '" stroke="#1c2433"/>';
+  }
+  for (var gx = 0; gx <= 4; gx++){
+    var gxx = x0 + (x1 - x0) * gx / 4;
+    s += '<line x1="' + X(gxx).toFixed(1) + '" y1="' + M + '" x2="' + X(gxx).toFixed(1) + '" y2="' + (H-M) + '" stroke="#1c2433"/>';
+  }
+  s += '<line x1="' + M + '" y1="' + M + '" x2="' + M + '" y2="' + (H-M) + '" stroke="#33405a"/>';
+  s += '<line x1="' + M + '" y1="' + (H-M) + '" x2="' + (W-M) + '" y2="' + (H-M) + '" stroke="#33405a"/>';
+  if (o.hline != null){
+    s += '<line x1="' + M + '" y1="' + Y(o.hline).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(o.hline).toFixed(1) + '" stroke="#55607a" stroke-dasharray="3 3"/>';
+  }
+  o.series.forEach(function(se){
+    if (!se.pts || se.pts.length === 0) return;
+    if (se.pts.length === 1){
+      s += '<circle cx="' + X(se.pts[0][0]).toFixed(1) + '" cy="' + Y(se.pts[0][1]).toFixed(1) + '" r="3.5" fill="' + (se.color || '#4ea1ff') + '"/>';
+      return;
+    }
+    var d = 'M ' + X(se.pts[0][0]).toFixed(1) + ' ' + Y(se.pts[0][1]).toFixed(1);
+    for (var i = 1; i < se.pts.length; i++) d += ' L ' + X(se.pts[i][0]).toFixed(1) + ' ' + Y(se.pts[i][1]).toFixed(1);
+    s += '<path d="' + d + '" fill="none" stroke="' + (se.color || '#4ea1ff') + '" stroke-width="' + (se.width || 2) + '"' +
+         (se.dash ? ' stroke-dasharray="' + se.dash + '"' : '') + ' stroke-linejoin="round"/>';
+  });
+  (o.vlines || []).forEach(function(vl){
+    s += '<line x1="' + X(vl.x).toFixed(1) + '" y1="' + M + '" x2="' + X(vl.x).toFixed(1) + '" y2="' + (H-M) + '" stroke="' + (vl.color || '#6b7a94') + '" stroke-dasharray="4 3"/>';
+    if (vl.label) s += '<text x="' + X(vl.x).toFixed(1) + '" y="' + (H-M+12) + '" fill="' + (vl.color || '#6b7a94') + '" font-size="9" text-anchor="middle">' + vl.label + '</text>';
+  });
+  (o.marks || []).forEach(function(m){
+    s += '<circle cx="' + X(m.x).toFixed(1) + '" cy="' + Y(m.y).toFixed(1) + '" r="' + (m.r || 4) + '" fill="' + (m.color || '#ffc857') + '" stroke="#0d1117" stroke-width="1.5"/>';
+    if (m.label) s += '<text x="' + X(m.x).toFixed(1) + '" y="' + (Y(m.y)-8) + '" fill="' + (m.color || '#ffc857') + '" font-size="9" text-anchor="middle">' + m.label + '</text>';
+  });
+  if (o.legend){
+    var lx = M + 8;
+    o.legend.forEach(function(l){
+      s += '<line x1="' + lx + '" y1="' + (M+12) + '" x2="' + (lx+16) + '" y2="' + (M+12) + '" stroke="' + l.color + '" stroke-width="2.5"/>';
+      s += '<text x="' + (lx+20) + '" y="' + (M+16) + '" fill="#93a0b8" font-size="9">' + l.label + '</text>';
+      lx += 22 + l.label.length * 5.2;
+    });
+  }
+  if (o.xLabel) s += '<text x="' + (W/2) + '" y="' + (H-6) + '" fill="#6b7a94" font-size="9" text-anchor="middle">' + o.xLabel + '</text>';
+  if (o.yLabel) s += '<text x="10" y="' + (H/2) + '" fill="#6b7a94" font-size="9" transform="rotate(-90 10 ' + (H/2) + ')">' + o.yLabel + '</text>';
+  s += '</svg>';
+  return s;
+}
+
+/* ---------- payoff diagram (strategy cards) ---------- */
+function payoffSVG(curve, legs){
+  var W = 470, H = 300, M = 44;
+  var x0 = curve.x0, x1 = curve.x1, y0 = curve.y0, y1 = curve.y1;
+  var X = function(x){ return M + (x - x0)/(x1 - x0) * (W - 2*M); };
+  var Y = function(y){ return (H - M) - (y - y0)/(y1 - y0) * (H - 2*M); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  for (var g = 0; g <= 4; g++){
+    var gy = y0 + (y1 - y0) * g / 4;
+    s += '<line x1="' + M + '" y1="' + Y(gy).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(gy).toFixed(1) + '" stroke="#1c2433"/>';
+  }
+  for (var gx = 0; gx <= 4; gx++){
+    var gxx = x0 + (x1 - x0) * gx / 4;
+    s += '<line x1="' + X(gxx).toFixed(1) + '" y1="' + M + '" x2="' + X(gxx).toFixed(1) + '" y2="' + (H-M) + '" stroke="#1c2433"/>';
+  }
+  var zeroY = Y(0);
+  for (var i = 0; i < curve.pts.length - 1; i++){
+    var ax = X(curve.pts[i][0]), bx = X(curve.pts[i+1][0]);
+    var ay = Y(curve.pts[i][1]), by = Y(curve.pts[i+1][1]);
+    var mid = (curve.pts[i][1] + curve.pts[i+1][1]) / 2;
+    var col = mid >= 0 ? 'rgba(46,204,113,.16)' : 'rgba(255,93,93,.16)';
+    s += '<polygon points="' + ax.toFixed(1) + ',' + zeroY.toFixed(1) + ' ' + bx.toFixed(1) + ',' + zeroY.toFixed(1) + ' ' + bx.toFixed(1) + ',' + by.toFixed(1) + ' ' + ax.toFixed(1) + ',' + ay.toFixed(1) + '" fill="' + col + '"/>';
+  }
+  s += '<line x1="' + M + '" y1="' + Y(y0).toFixed(1) + '" x2="' + M + '" y2="' + Y(y1).toFixed(1) + '" stroke="#33405a"/>';
+  s += '<line x1="' + X(x0).toFixed(1) + '" y1="' + (H-M) + '" x2="' + X(x1).toFixed(1) + '" y2="' + (H-M) + '" stroke="#33405a"/>';
+  s += '<line x1="' + M + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W-M) + '" y2="' + zeroY.toFixed(1) + '" stroke="#55607a" stroke-width="1.4"/>';
+  s += '<text x="8" y="' + (zeroY+3).toFixed(1) + '" fill="#6b7a94" font-size="9">0</text>';
+  var d = 'M ' + X(curve.pts[0][0]).toFixed(1) + ' ' + Y(curve.pts[0][1]).toFixed(1);
+  for (var p = 1; p < curve.pts.length; p++) d += ' L ' + X(curve.pts[p][0]).toFixed(1) + ' ' + Y(curve.pts[p][1]).toFixed(1);
+  s += '<path d="' + d + '" fill="none" stroke="#4ea1ff" stroke-width="2.4" stroke-linejoin="round"/>';
+  var strikes = {};
+  for (var l = 0; l < legs.length; l++) if (legs[l].strike != null) strikes[legs[l].strike] = true;
+  for (var k in strikes){
+    var kx = X(parseFloat(k));
+    s += '<line x1="' + kx.toFixed(1) + '" y1="' + M + '" x2="' + kx.toFixed(1) + '" y2="' + (H-M) + '" stroke="#6b7a94" stroke-dasharray="4 3" stroke-width="1.2"/>';
+    s += '<text x="' + kx.toFixed(1) + '" y="' + (H-M+12) + '" fill="#6b7a94" font-size="9" text-anchor="middle">K ' + parseFloat(k) + '</text>';
+  }
+  var bes = breakevens(curve.pts);
+  for (var b = 0; b < bes.length; b++){
+    var bx0 = X(bes[b]);
+    s += '<circle cx="' + bx0.toFixed(1) + '" cy="' + zeroY.toFixed(1) + '" r="4" fill="#ffc857" stroke="#0d1117" stroke-width="1.5"/>';
+    s += '<text x="' + bx0.toFixed(1) + '" y="' + (zeroY-7) + '" fill="#ffc857" font-size="9" text-anchor="middle">' + bes[b].toFixed(2) + '</text>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+/* ---------- binomial tree drawing ---------- */
+function treeSVG(bt){
+  var W = 540, H = 330, M = 46;
+  var nSteps = bt.spots.length - 1;
+  var lnu = Math.log(bt.u), lmin = -nSteps * lnu, lmax = nSteps * lnu;
+  if (lmax <= lmin) lmax = lmin + 1;
+  var X = function(st){ return M + st / nSteps * (W - 2*M); };
+  var Y = function(l){ return (H - M - 10) - (l - lmin)/(lmax - lmin) * (H - 2*M - 20); };
+  var showTxt = nSteps <= 18;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  for (var st = 0; st < nSteps; st++){
+    for (var i = 0; i <= st; i++){
+      var y0 = Y((2*i - st) * lnu);
+      var y1 = Y((2*i - (st+1)) * lnu), y2 = Y((2*(i+1) - (st+1)) * lnu);
+      s += '<line x1="' + X(st).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + X(st+1).toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="#2a3550"/>';
+      s += '<line x1="' + X(st).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + X(st+1).toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#2a3550"/>';
+    }
+  }
+  for (var st2 = 0; st2 <= nSteps; st2++){
+    for (var i2 = 0; i2 <= st2; i2++){
+      var l = (2*i2 - st2) * lnu;
+      var ex = bt.exFlag && bt.exFlag[st2] && bt.exFlag[st2][i2];
+      s += '<circle cx="' + X(st2).toFixed(1) + '" cy="' + Y(l).toFixed(1) + '" r="4.2" fill="' + (ex ? '#ff5d5d' : '#4ea1ff') + '"/>';
+      if (showTxt){
+        s += '<text x="' + X(st2).toFixed(1) + '" y="' + (Y(l) + (ex ? 15 : -7)).toFixed(1) + '" fill="#93a0b8" font-size="8" text-anchor="middle">' + bt.vals[st2][i2].toFixed(2) + '</text>';
+      }
+    }
+  }
+  s += '<circle cx="' + (M+12) + '" cy="' + (M+10) + '" r="4.2" fill="#ff5d5d"/>';
+  s += '<text x="' + (M+22) + '" y="' + (M+14) + '" fill="#93a0b8" font-size="9">early exercise optimal</text>';
+  s += '<circle cx="' + (M+180) + '" cy="' + (M+10) + '" r="4.2" fill="#4ea1ff"/>';
+  s += '<text x="' + (M+190) + '" y="' + (M+14) + '" fill="#93a0b8" font-size="9">hold (continuation value)</text>';
+  s += '</svg>';
+  return s;
+}
+
+/* ---------- finite-difference heatmap ---------- */
+function fdHeatSVG(res, s0){
+  var W = 480, H = 330, M = 46;
+  var rows = res.heat, Sgrid = res.Sgrid;
+  var stepC = Math.ceil((Sgrid.length - 1) / 60);
+  var nCols = rows[0].values.length;
+  var Smin = Sgrid[0], Smax = Sgrid[Sgrid.length - 1];
+  var tmax = rows[rows.length - 1].tau;
+  var mn = 1e18, mx = -1e18;
+  rows.forEach(function(r){ r.values.forEach(function(w){ if (w < mn) mn = w; if (w > mx) mx = w; }); });
+  if (mx - mn < 1e-12) mx = mn + 1;
+  var X = function(s){ return M + (s - Smin)/(Smax - Smin) * (W - 2*M); };
+  var Y = function(t){ return M + t / tmax * (H - 2*M); };
+  var cellW = (W - 2*M) / nCols, cellH = (H - 2*M) / rows.length;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  rows.forEach(function(r, ri){
+    r.values.forEach(function(w, ci){
+      var h = (w - mn)/(mx - mn);
+      var hue = 215 - 215 * h;
+      s += '<rect x="' + X(Sgrid[Math.min(ci*stepC, Sgrid.length-1)]).toFixed(1) + '" y="' + Y(r.tau).toFixed(1) + '" width="' + (cellW + 0.6).toFixed(1) + '" height="' + (cellH + 0.6).toFixed(1) + '" fill="hsl(' + hue + ',70%,45%)"/>';
+    });
+  });
+  if (res.boundary && res.boundary.length){
+    var d = '';
+    res.boundary.forEach(function(b, i){ d += (i ? ' L' : 'M') + ' ' + X(b.S).toFixed(1) + ' ' + Y(b.tau).toFixed(1); });
+    s += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="1.8"/>';
+  }
+  s += '<line x1="' + X(s0).toFixed(1) + '" y1="' + M + '" x2="' + X(s0).toFixed(1) + '" y2="' + (H-M) + '" stroke="#0d1117" stroke-dasharray="3 3"/>';
+  s += '<text x="' + (M+8) + '" y="' + (M+14) + '" fill="#e6ebf5" font-size="9">expiry (τ=0) → top</text>';
+  s += '<text x="' + (M+8) + '" y="' + (H-M-6) + '" fill="#e6ebf5" font-size="9">today (τ=T) → bottom · white line = exercise boundary</text>';
+  s += '</svg>';
+  return s;
+}
+
+/* ============================================================
+   EXPLORERS
+   ============================================================ */
+
+/* ---- 2.5 Black-Scholes explorer ---- */
+function initBS(){
+  $('bs-cfg').innerHTML =
+    numRow('bs-S', 'Spot S', 100, 0.5, 1, 1000) +
+    numRow('bs-K', 'Strike K', 100, 0.5, 1, 1000) +
+    numRow('bs-T', 'Time T (years)', 1, 0.05, 0.05, 10) +
+    numRow('bs-r', 'Risk-free r (%)', 5, 0.1, 0, 20) +
+    numRow('bs-sig', 'Volatility σ (%)', 20, 0.5, 1, 150) +
+    numRow('bs-q', 'Dividend q (%)', 0, 0.1, 0, 10);
+  function draw(){
+    var S = v('bs-S'), K = v('bs-K'), T = v('bs-T'), r = v('bs-r')/100, sig = v('bs-sig')/100, q = v('bs-q')/100;
+    if (!(S > 0 && K > 0 && T > 0 && sig > 0)) return;
+    var C = bsPrice(S,K,T,r,sig,q,true), P = bsPrice(S,K,T,r,sig,q,false);
+    var d1 = bsD1(S,K,T,r,sig,q), d2 = d1 - sig*Math.sqrt(T);
+    $('bs-out').innerHTML =
+      '<div class="pill"><b>Call = $' + C.toFixed(4) + '</b>Put = $' + P.toFixed(4) + '</div>' +
+      '<div class="pill"><b>d₁ = ' + d1.toFixed(4) + '</b>d₂ = ' + d2.toFixed(4) + ' · N(d₁) = ' + normCDF(d1).toFixed(4) + ' · N(d₂) = ' + normCDF(d2).toFixed(4) + '</div>' +
+      '<div class="pill"><b>Parity C−P = ' + (C-P).toFixed(4) + '</b>S·e<sup>−qT</sup> − K·e<sup>−rT</sup> = ' + (S*Math.exp(-q*T) - K*Math.exp(-r*T)).toFixed(4) + '</div>';
+    var lo = 0.5*S, hi = 1.5*S, step = (hi - lo)/100, cpts = [], ppts = [];
+    for (var x = lo; x <= hi; x += step){
+      cpts.push([x, bsPrice(x,K,T,r,sig,q,true)]);
+      ppts.push([x, bsPrice(x,K,T,r,sig,q,false)]);
+    }
+    $('bs-price-chart').innerHTML = lineChartSVG({ series: [
+        { pts: cpts, color: '#4ea1ff', width: 2.2 },
+        { pts: ppts, color: '#2ecc71', width: 2.2 }],
+      vlines: [{ x: K, label: 'K' }], hline: 0,
+      legend: [{ color: '#4ea1ff', label: 'Call' }, { color: '#2ecc71', label: 'Put' }],
+      xLabel: 'spot S', yLabel: 'price' });
+    function gk(fn){
+      var out = [];
+      for (var x2 = lo; x2 <= hi; x2 += step) out.push([x2, fn(x2)]);
+      return out;
+    }
+    var charts = [
+      ['Δ delta', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).delta; }), '#4ea1ff'],
+                   [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).delta; }), '#2ecc71']], 'shares'],
+      ['Γ gamma', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).gamma; }), '#4ea1ff'],
+                   [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).gamma; }), '#2ecc71']], 'per $1'],
+      ['Θ / year', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).theta; }), '#4ea1ff'],
+                    [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).theta; }), '#2ecc71']], '$/yr'],
+      ['ν / vol pt', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).vega/100; }), '#4ea1ff'],
+                      [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).vega/100; }), '#2ecc71']], '$/pt'],
+      ['ρ / 1% rate', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).rho/100; }), '#4ea1ff'],
+                       [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).rho/100; }), '#2ecc71']], '$/1%']
+    ];
+    var h = '';
+    charts.forEach(function(ch){
+      h += '<div><div style="font-size:.7rem;color:var(--dim);margin:2px 0">' + ch[0] + ' <span style="color:var(--muted)">(' + ch[2] + ')</span></div>' +
+           lineChartSVG({ series: [{ pts: ch[1][0][0], color: ch[1][0][1] }, { pts: ch[1][1][0], color: ch[1][1][1] }],
+             W: 240, H: 150, M: 30, legend: [{ color: '#4ea1ff', label: 'C' }, { color: '#2ecc71', label: 'P' }] }) + '</div>';
+    });
+    $('bs-greek-charts').innerHTML = h;
+  }
+  bindCfg('bs-cfg', draw);
+}
+
+/* ---- 3.1 Greeks vs σ (reuses BS config) ---- */
+function initGreeksExp(){
+  function draw(){
+    var S = v('bs-S'), K = v('bs-K'), T = v('bs-T'), r = v('bs-r')/100, q = v('bs-q')/100;
+    if (!(S > 0 && K > 0 && T > 0)) return;
+    function gk(fn){
+      var out = [];
+      for (var s = 0.05; s <= 0.8 + 1e-9; s += 0.005) out.push([s*100, fn(s)]);
+      return out;
+    }
+    var charts = [
+      ['Δ', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).delta; }), '#4ea1ff'],
+             [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).delta; }), '#2ecc71']]],
+      ['Γ', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).gamma; }), '#4ea1ff'],
+             [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).gamma; }), '#2ecc71']]],
+      ['Θ/yr', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).theta; }), '#4ea1ff'],
+                [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).theta; }), '#2ecc71']]],
+      ['ν/pt', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).vega/100; }), '#4ea1ff'],
+                [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).vega/100; }), '#2ecc71']]],
+      ['ρ/%', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).rho/100; }), '#4ea1ff'],
+               [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).rho/100; }), '#2ecc71']]]
+    ];
+    var h = '';
+    charts.forEach(function(ch){
+      h += '<div><div style="font-size:.7rem;color:var(--dim);margin:2px 0">' + ch[0] + ' vs implied σ</div>' +
+           lineChartSVG({ series: [{ pts: ch[1][0][0], color: ch[1][0][1] }, { pts: ch[1][1][0], color: ch[1][1][1] }],
+             W: 240, H: 150, M: 30, xLabel: 'σ (%)', legend: [{ color: '#4ea1ff', label: 'C' }, { color: '#2ecc71', label: 'P' }] }) + '</div>';
+    });
+    $('greeks-exp').innerHTML = '<div class="mini-grid">' + h + '</div>';
+  }
+  bindCfg('bs-cfg', draw);
+}
+
+/* ---- 3.2 Theta decay ---- */
+function initTheta(){
+  $('theta-cfg').innerHTML =
+    numRow('th-S', 'Spot S', 100, 0.5, 1, 1000) + numRow('th-K', 'Strike K', 100, 0.5, 1, 1000) +
+    numRow('th-r', 'r (%)', 5, 0.1, 0, 20) + numRow('th-sig', 'σ (%)', 20, 0.5, 1, 150) +
+    numRow('th-q', 'q (%)', 0, 0.1, 0, 10) + numRow('th-T', 'T_max (days)', 180, 5, 5, 1095);
+  function draw(){
+    var S = v('th-S'), K = v('th-K'), r = v('th-r')/100, sig = v('th-sig')/100, q = v('th-q')/100, Tmax = v('th-T')/365;
+    if (!(S > 0 && K > 0 && Tmax > 0)) return;
+    var cpts = [], ppts = [], ic = [], ip = [];
+    for (var t = 0; t <= Tmax + 1e-12; t += Tmax/200){
+      var days = t * 365;
+      cpts.push([days, bsPrice(S,K,t,r,sig,q,true)]);
+      ppts.push([days, bsPrice(S,K,t,r,sig,q,false)]);
+      ic.push([days, Math.max(S-K,0)]);
+      ip.push([days, Math.max(K-S,0)]);
+    }
+    $('theta-exp').innerHTML = lineChartSVG({ series: [
+        { pts: cpts, color: '#4ea1ff', width: 2.2 }, { pts: ppts, color: '#2ecc71', width: 2.2 },
+        { pts: ic, color: '#4ea1ff', width: 1.2, dash: '4 3' }, { pts: ip, color: '#2ecc71', width: 1.2, dash: '4 3' }],
+      xLabel: 'days to expiry', yLabel: 'option price',
+      legend: [{ color: '#4ea1ff', label: 'Call' }, { color: '#2ecc71', label: 'Put' }] });
+  }
+  bindCfg('theta-cfg', draw);
+}
+
+/* ---- 4.3 IV surface ---- */
+function initIVSurface(){
+  $('ivsurface-cfg').innerHTML =
+    numRow('ivs-S0', 'Spot S₀', 100, 0.5, 1, 1000) +
+    numRow('ivs-s0', 'ATM σ₀ (%)', 22, 0.5, 1, 150) +
+    numRow('ivs-skew', 'Skew (pts per 10% strike)', 2, 0.1, -20, 20) +
+    numRow('ivs-conv', 'Convexity (pts)', 1, 0.1, 0, 10) +
+    numRow('ivs-term', 'Term slope (pts/yr)', 1, 0.1, -10, 10) +
+    numRow('ivs-T1', 'Expiry 1 (months)', 1, 1, 1, 60) +
+    numRow('ivs-T2', 'Expiry 2 (months)', 12, 1, 1, 60) +
+    numRow('ivs-T3', 'Expiry 3 (months)', 36, 1, 1, 60);
+  function draw(){
+    var S0 = v('ivs-S0'), s0 = v('ivs-s0'), sk = v('ivs-skew'), cv = v('ivs-conv'), tm = v('ivs-term');
+    if (!(S0 > 0 && s0 > 0)) return;
+    var Ts = [v('ivs-T1')/12, v('ivs-T2')/12, v('ivs-T3')/12];
+    var series = [], legend = [], cols = ['#4ea1ff', '#7cc0ff', '#b48cff'];
+    var lo = 0.6*S0, hi = 1.4*S0;
+    Ts.forEach(function(Ty, i){
+      var pts = [];
+      for (var k = lo; k <= hi + 1e-9; k += (hi - lo)/100){
+        var m = (k - S0)/S0 * 100;
+        pts.push([k, s0 + sk*(m/10) + cv*Math.pow(m/10,2) + tm*Ty]);
+      }
+      series.push({ pts: pts, color: cols[i], width: 2.2 });
+      legend.push({ color: cols[i], label: Math.round(Ty*12) + 'm' });
+    });
+    $('iv-surface').innerHTML = lineChartSVG({ series: series, legend: legend,
+      vlines: [{ x: S0, label: 'ATM' }], xLabel: 'strike K', yLabel: 'implied vol (%)' });
+    var out = '';
+    Ts.forEach(function(Ty, i){
+      out += '<div class="pill"><b>σ(' + Math.round(Ty*12) + 'm, ATM) = ' + (s0 + tm*Ty).toFixed(2) + '%</b>term effect ' +
+             (tm*Ty >= 0 ? '+' : '') + (tm*Ty).toFixed(2) + ' pts</div>';
+    });
+    $('ivsurface-out').innerHTML = out;
+  }
+  bindCfg('ivsurface-cfg', draw);
+}
+
+/* ---- 4.4 IV calculator ---- */
+function initIVCalc(){
+  $('ivcalc-cfg').innerHTML =
+    numRow('ivc-S', 'Spot S', 100, 0.5, 1, 1000) + numRow('ivc-K', 'Strike K', 100, 0.5, 1, 1000) +
+    numRow('ivc-T', 'Time (days)', 30, 1, 1, 1825) + numRow('ivc-r', 'r (%)', 5, 0.1, 0, 20) +
+    numRow('ivc-q', 'q (%)', 0, 0.1, 0, 10) + numRow('ivc-price', 'Market price', 3.00, 0.01, 0.01, 1000) +
+    segRow('ivc-type', [['call', 'Call'], ['put', 'Put']], 'call');
+  function draw(){
+    var S = v('ivc-S'), K = v('ivc-K'), T = v('ivc-T')/365, r = v('ivc-r')/100, q = v('ivc-q')/100, target = v('ivc-price');
+    var type = (document.querySelector('input[name="ivc-type"]:checked') || {}).value;
+    if (!(S > 0 && K > 0 && T > 0 && target > 0)) return;
+    var res = ivWithLog(target, S, K, T, r, q, type === 'call');
+    $('ivcalc-out').innerHTML =
+      '<div class="pill"><b>Implied vol = ' + (res.iv*100).toFixed(2) + '%</b>solved in ' + res.log.length + ' iteration(s), Newton from σ₀=20%</div>';
+    var h = '<table class="ft"><tr><th>iter</th><th>σ</th><th>BS price</th><th>diff vs market</th></tr>';
+    res.log.forEach(function(e){
+      h += '<tr><td>' + e.n + '</td><td class="mono">' + (e.sig*100).toFixed(4) + '%</td><td class="mono">$' +
+           e.price.toFixed(4) + '</td><td class="mono">' + (e.diff >= 0 ? '+' : '') + e.diff.toFixed(6) + '</td></tr>';
+    });
+    h += '</table>';
+    $('ivcalc-log').innerHTML = h;
+  }
+  bindCfg('ivcalc-cfg', draw);
+}
+
+/* ---- 5.3 Monte Carlo explorer ---- */
+function initMC(){
+  $('mc-cfg').innerHTML =
+    numRow('mc-S', 'Spot S', 100, 0.5, 1, 1000) + numRow('mc-K', 'Strike K', 100, 0.5, 1, 1000) +
+    numRow('mc-T', 'Time (days)', 180, 5, 1, 1825) + numRow('mc-r', 'r (%)', 5, 0.1, 0, 20) +
+    numRow('mc-sig', 'σ (%)', 20, 0.5, 1, 150) + numRow('mc-q', 'q (%)', 0, 0.1, 0, 10) +
+    segRow('mc-type', [['call', 'Call'], ['put', 'Put']], 'call') +
+    numRow('mc-n', 'Paths', 20000, 1000, 1000, 100000) + numRow('mc-seed', 'Seed', 42, 1, 1, 99999);
+  function draw(){
+    var S = v('mc-S'), K = v('mc-K'), T = v('mc-T')/365, r = v('mc-r')/100, sig = v('mc-sig')/100, q = v('mc-q')/100;
+    var n = Math.round(v('mc-n') || 20000), seed = Math.round(v('mc-seed') || 42);
+    var type = (document.querySelector('input[name="mc-type"]:checked') || {}).value;
+    if (!(S > 0 && K > 0 && T > 0 && sig > 0 && n > 0)) return;
+    var res = monteCarlo(S,K,T,r,sig,q,type === 'call', n, seed);
+    var bs = bsPrice(S,K,T,r,sig,q,type === 'call');
+    $('mc-out').innerHTML =
+      '<div class="pill"><b>MC = $' + res.price.toFixed(4) + '</b>± SE $' + res.se.toFixed(4) + '</div>' +
+      '<div class="pill"><b>BS = $' + bs.toFixed(4) + '</b>|diff| = $' + Math.abs(res.price - bs).toFixed(4) + '</div>';
+    var pay = res.payoffs, mx = 0;
+    pay.forEach(function(p){ if (p > mx) mx = p; });
+    var bins = 24, counts = [];
+    for (var bi = 0; bi <= bins; bi++) counts.push(0);
+    pay.forEach(function(p){ var b = Math.min(bins, Math.floor(p / (mx + 1e-12) * bins)); counts[b]++; });
+    var maxC = 1;
+    counts.forEach(function(c){ if (c > maxC) maxC = c; });
+    var bw = 280 / (bins + 1), hs = '';
+    for (var b2 = 0; b2 <= bins; b2++){
+      var hh = counts[b2] / maxC * 150;
+      hs += '<rect x="' + (30 + b2*bw) + '" y="' + (180 - hh) + '" width="' + (bw*0.8) + '" height="' + hh + '" fill="rgba(78,161,255,.7)"/>';
+    }
+    hs += '<line x1="30" y1="180" x2="310" y2="180" stroke="#33405a"/>';
+    hs += '<text x="30" y="196" fill="#6b7a94" font-size="9">0</text><text x="280" y="196" fill="#6b7a94" font-size="9">max payoff</text>';
+    $('mc-hist').innerHTML = '<div style="font-size:.7rem;color:var(--dim)">Payoff distribution (' + n.toLocaleString() + ' paths)</div>' +
+      '<svg viewBox="0 0 320 200">' + hs + '</svg>';
+    var conv = mcConvergence(S,K,T,r,sig,q,type === 'call', n, seed, 200);
+    var last = conv[conv.length - 1];
+    $('mc-conv').innerHTML = '<div style="font-size:.7rem;color:var(--dim)">Running mean → BS (dashed)</div>' +
+      lineChartSVG({ series: [
+          { pts: conv, color: '#4ea1ff', width: 1.8 },
+          { pts: [[conv[0][0], bs], [last[0], bs]], color: '#ffc857', width: 1.6, dash: '5 3' }],
+        W: 470, H: 200, M: 36, xLabel: 'number of paths', yLabel: 'MC price' });
+  }
+  bindCfg('mc-cfg', draw);
+}
+
+/* ---- 6.3 delta-hedging simulator ---- */
+function initHedge(){
+  $('hedge-cfg').innerHTML =
+    numRow('hd-S', 'Spot S', 100, 0.5, 1, 1000) + numRow('hd-K', 'Strike K', 100, 0.5, 1, 1000) +
+    numRow('hd-T', 'Time (days)', 252, 5, 5, 1000) + numRow('hd-r', 'r (%)', 5, 0.1, 0, 20) +
+    numRow('hd-iv', 'Implied σ_I (%)', 20, 0.5, 1, 150) + numRow('hd-rs', 'Realized σ_R (%)', 25, 0.5, 1, 150) +
+    numRow('hd-q', 'q (%)', 0, 0.1, 0, 10) + numRow('hd-steps', 'Path steps', 252, 10, 50, 1000) +
+    numRow('hd-rebal', 'Rebalance every (steps)', 5, 1, 1, 50) + numRow('hd-seed', 'Seed', 7, 1, 1, 99999) +
+    segRow('hd-type', [['call', 'Call'], ['put', 'Put']], 'call');
+  function draw(){
+    var S = v('hd-S'), K = v('hd-K'), T = v('hd-T')/365, r = v('hd-r')/100, iv = v('hd-iv')/100, rs = v('hd-rs')/100, q = v('hd-q')/100;
+    var steps = Math.round(v('hd-steps') || 252), rebal = Math.round(v('hd-rebal') || 5), seed = Math.round(v('hd-seed') || 7);
+    var type = (document.querySelector('input[name="hd-type"]:checked') || {}).value;
+    if (!(S > 0 && K > 0 && T > 0 && iv > 0 && rs > 0 && steps > 0)) return;
+    var d = deltaHedgeSim(S,K,T,r,iv,rs,q,steps,rebal,seed,type === 'call');
+    var pathPts = [], hPts = [], uPts = [];
+    for (var i = 0; i < d.t.length; i++){
+      pathPts.push([d.t[i]*365, d.path[i]]);
+      hPts.push([d.t[i]*365, d.hedged[i]]);
+      uPts.push([d.t[i]*365, d.unhedged[i]]);
+    }
+    $('hedge-sim').innerHTML = '<div class="two-col">' +
+      '<div class="chart">' + lineChartSVG({ series: [{ pts: pathPts, color: '#6b7a94', width: 1.6 }],
+        W: 470, H: 230, M: 38, xLabel: 'days', yLabel: 'spot path' }) + '</div>' +
+      '<div class="chart">' + lineChartSVG({ series: [
+          { pts: hPts, color: '#4ea1ff', width: 2 },
+          { pts: uPts, color: '#2ecc71', width: 1.8, dash: '4 3' }],
+        W: 470, H: 230, M: 38, hline: 0, xLabel: 'days', yLabel: 'P&L',
+        legend: [{ color: '#4ea1ff', label: 'delta-hedged' }, { color: '#2ecc71', label: 'unhedged' }] }) + '</div></div>';
+    $('hedge-out').innerHTML =
+      '<div class="pill"><b>Hedged P&L = $' + d.hedged[d.hedged.length-1].toFixed(2) + '</b>per option (discrete hedging error included)</div>' +
+      '<div class="pill"><b>Unhedged = $' + d.unhedged[d.unhedged.length-1].toFixed(2) + '</b></div>' +
+      '<div class="pill"><b>σ_R² − σ_I² = ' + (rs*rs - iv*iv).toFixed(4) + '</b>' +
+      (rs > iv ? ' → realized &gt; implied: long vol should pay' : ' → realized &lt; implied: short vol should pay') +
+      ' (expected from the P&L identity; path noise adds dispersion)</div>';
+  }
+  bindCfg('hedge-cfg', draw);
+}
+
+/* ---- 8.3 binomial explorer ---- */
+function initBin(){
+  $('bin-cfg').innerHTML =
+    numRow('bn-S', 'Spot S', 100, 0.5, 1, 1000) + numRow('bn-K', 'Strike K', 100, 0.5, 1, 1000) +
+    numRow('bn-T', 'Time (days)', 180, 5, 1, 1825) + numRow('bn-r', 'r (%)', 5, 0.1, 0, 20) +
+    numRow('bn-sig', 'σ (%)', 20, 0.5, 1, 150) + numRow('bn-q', 'q (%)', 0, 0.1, 0, 10) +
+    segRow('bn-type', [['call', 'Call'], ['put', 'Put']], 'put') +
+    segRow('bn-am', [['euro', 'European'], ['amer', 'American']], 'amer') +
+    numRow('bn-n', 'Tree steps n', 10, 1, 2, 26);
+  function draw(){
+    var S = v('bn-S'), K = v('bn-K'), T = v('bn-T')/365, r = v('bn-r')/100, sig = v('bn-sig')/100, q = v('bn-q')/100;
+    var n = Math.round(v('bn-n') || 10);
+    var type = (document.querySelector('input[name="bn-type"]:checked') || {}).value;
+    var am = (document.querySelector('input[name="bn-am"]:checked') || {}).value === 'amer';
+    if (!(S > 0 && K > 0 && T > 0 && sig > 0 && n >= 2)) return;
+    var bt = binomialTree(S,K,T,r,sig,q,type === 'call', n, am, true);
+    var bsE = bsPrice(S,K,T,r,sig,q,type === 'call');
+    $('bin-out').innerHTML =
+      '<div class="pill"><b>' + (am ? 'American = $' : 'European = $') + bt.american.toFixed(4) + '</b></div>' +
+      '<div class="pill"><b>European (tree) = $' + bt.european.toFixed(4) + '</b></div>' +
+      '<div class="pill"><b>Early-exercise premium = $' + bt.premium.toFixed(4) + '</b>' + bt.exCount + ' exercised node(s)</div>' +
+      '<div class="pill"><b>BS (European) = $' + bsE.toFixed(4) + '</b>tree Δ = ' + bt.delta.toFixed(4) +
+      ' · BS Δ = ' + bsGreeks(S,K,T,r,sig,q,type === 'call').delta.toFixed(4) + '</div>' +
+      '<div class="pill"><b>u = ' + bt.u.toFixed(4) + ' · d = ' + bt.d.toFixed(4) + ' · p = ' + bt.p.toFixed(4) + '</b>Δt = ' + (bt.dt*365).toFixed(1) + ' days</div>';
+    $('bin-exp').innerHTML = treeSVG(bt);
+  }
+  bindCfg('bin-cfg', draw);
+}
+
+/* ---- 8.4 exercise boundary ---- */
+function initBound(){
+  $('bound-cfg').innerHTML =
+    numRow('bd-K', 'Strike K', 100, 0.5, 1, 1000) + numRow('bd-T', 'Time (days)', 365, 5, 5, 1825) +
+    numRow('bd-r', 'r (%)', 5, 0.1, 0, 20) + numRow('bd-sig', 'σ (%)', 20, 0.5, 1, 150) +
+    numRow('bd-q', 'q (%)', 0, 0.1, 0, 10) +
+    segRow('bd-type', [['call', 'Call'], ['put', 'Put']], 'put');
+  function draw(){
+    var K = v('bd-K'), T = v('bd-T')/365, r = v('bd-r')/100, sig = v('bd-sig')/100, q = v('bd-q')/100;
+    var type = (document.querySelector('input[name="bd-type"]:checked') || {}).value;
+    if (!(K > 0 && T > 0 && sig > 0)) return;
+    var bt = binomialTree(K,K,T,r,sig,q,type === 'call', 300, true, false);
+    var pts = bt.boundary.map(function(b){ return [b.t*365, b.S]; });
+    pts.sort(function(a, b2){ return a[0] - b2[0]; });
+    if (pts.length === 0){
+      $('bound-exp').innerHTML = '<div class="note">No early exercise is optimal for these parameters (e.g. a call with q = 0). Try a <b>put</b>, or increase r or q.</div>';
+      return;
+    }
+    var col = type === 'call' ? '#4ea1ff' : '#ff5d5d';
+    $('bound-exp').innerHTML = lineChartSVG({ series: [{ pts: pts, color: col, width: 2.4 }],
+      xLabel: 'time to expiry (days)', yLabel: 'exercise boundary S*(t)',
+      xmin: 0, xmax: T*365, ymin: 0.4*K, ymax: 1.6*K,
+      marks: [{ x: 0, y: K, color: '#ffc857', label: 'K at expiry' }],
+      legend: [{ color: col, label: type === 'call' ? 'exercise ABOVE curve' : 'exercise BELOW curve' }] });
+  }
+  bindCfg('bound-cfg', draw);
+}
+
+/* ---- 9.3 finite-difference explorer ---- */
+function initFD(){
+  $('fd-cfg').innerHTML =
+    numRow('fd-S', 'Spot S', 95, 0.5, 1, 1000) + numRow('fd-K', 'Strike K', 100, 0.5, 1, 1000) +
+    numRow('fd-T', 'Time (days)', 180, 5, 1, 1825) + numRow('fd-r', 'r (%)', 5, 0.1, 0, 20) +
+    numRow('fd-sig', 'σ (%)', 25, 0.5, 1, 150) + numRow('fd-q', 'q (%)', 0, 0.1, 0, 10) +
+    segRow('fd-type', [['call', 'Call'], ['put', 'Put']], 'put') +
+    segRow('fd-am', [['euro', 'European'], ['amer', 'American']], 'amer');
+  function draw(){
+    var S = v('fd-S'), K = v('fd-K'), T = v('fd-T')/365, r = v('fd-r')/100, sig = v('fd-sig')/100, q = v('fd-q')/100;
+    var type = (document.querySelector('input[name="fd-type"]:checked') || {}).value;
+    var am = (document.querySelector('input[name="fd-am"]:checked') || {}).value === 'amer';
+    if (!(S > 0 && K > 0 && T > 0 && sig > 0)) return;
+    var res = fdPrice(S,K,T,r,sig,q,type === 'call', am, 200);
+    var bsE = bsPrice(S,K,T,r,sig,q,type === 'call');
+    $('fd-out').innerHTML =
+      '<div class="pill"><b>' + (am ? 'FD American = $' : 'FD (no early exercise) = $') + res.american.toFixed(4) + '</b></div>' +
+      '<div class="pill"><b>FD European = $' + res.european.toFixed(4) + '</b></div>' +
+      '<div class="pill"><b>BS European = $' + bsE.toFixed(4) + '</b>' +
+      (am ? ' · early-exercise premium = $' + (res.american - res.european).toFixed(4) : '') + '</div>';
+    $('fd-exp').innerHTML = fdHeatSVG(res, S);
+    $('fd-out2').innerHTML = '<div class="note">Heatmap: option value on the (S, τ) grid (blue low → red high). White curve = the exercise boundary where V touches intrinsic. The dashed vertical line is your chosen S. 200-point log-spot grid, explicit scheme, stability enforced by automatic time-step selection.</div>';
+    var pts = [], ip = [];
+    for (var i = 0; i < res.Sgrid.length; i += 4){
+      pts.push([res.Sgrid[i], res.V[i]]);
+      var ss = res.Sgrid[i];
+      ip.push([ss, type === 'call' ? Math.max(ss-K,0) : Math.max(K-ss,0)]);
+    }
+    $('fd-payoff').innerHTML = '<div style="font-size:.7rem;color:var(--dim)">Value vs spot at τ = T (today) — solid: FD, dashed: intrinsic</div>' +
+      lineChartSVG({ series: [{ pts: pts, color: '#4ea1ff', width: 2 }, { pts: ip, color: '#ffc857', width: 1.4, dash: '4 3' }],
+        W: 470, H: 240, M: 38, xLabel: 'spot S', yLabel: 'value' });
+  }
+  bindCfg('fd-cfg', draw);
+}
+
+/* ============================================================
+   STRATEGY CATALOG
+   ============================================================ */
+var STRATEGIES = [
+  { id:'long-call',  name:'Long Call',  view:'Bullish',
+    profile:'Unlimited upside · limited loss (premium)',
+    legs:[{type:'call',strike:100,premium:5,qty:1}],
+    desc:'Buy a call: profit if the underlying rallies past the strike plus premium. Try IV mode: raise σ and watch the premium (and breakeven) rise.' },
+  { id:'short-call', name:'Short Call (naked)', view:'Bearish',
+    profile:'Limited profit (premium) · unlimited loss',
+    legs:[{type:'call',strike:100,premium:5,qty:-1}],
+    desc:'Sell a call you do not own. Collect premium, unlimited loss if the underlying rallies. Rarely naked; usually covered or inside a spread.' },
+  { id:'long-put',   name:'Long Put',  view:'Bearish',
+    profile:'Unlimited upside (down-move) · limited loss',
+    legs:[{type:'put',strike:100,premium:4.5,qty:1}],
+    desc:'Buy a put: profit if the underlying falls below the strike minus premium. Hedges a stock position or speculates on downside.' },
+  { id:'short-put',  name:'Short Put', view:'Bullish',
+    profile:'Limited profit (premium) · large loss if crash',
+    legs:[{type:'put',strike:100,premium:4.5,qty:-1}],
+    desc:'Sell a put: collect premium while the stock stays above the strike. The basis of the cash-secured put / "buy the dip" style.' },
+  { id:'covered-call', name:'Covered Call', view:'Neutral-bullish',
+    profile:'Stock protection via call premium · caps upside',
+    legs:[{type:'stock',price:100,qty:1},{type:'call',strike:105,premium:3.5,qty:-1}],
+    desc:'Own the stock and sell a call against it (buy-write). Keep the premium and any gain up to the strike; give up gains beyond it.' },
+  { id:'protective-put', name:'Protective Put', view:'Bullish (hedged)',
+    profile:'Unlimited upside · limited loss = stock − put premium',
+    legs:[{type:'stock',price:100,qty:1},{type:'put',strike:95,premium:2.5,qty:1}],
+    desc:'Own the stock and buy a put below it as insurance — the married put. You pay the premium for a floor.' },
+  { id:'bull-call-spread', name:'Bull Call Spread', view:'Bullish',
+    profile:'Limited profit (width − debit) · limited loss (debit)',
+    legs:[{type:'call',strike:100,premium:5,qty:1},{type:'call',strike:110,premium:2,qty:-1}],
+    desc:'Buy a lower-strike call, sell a higher-strike call. Cheaper than a naked call; caps both profit and loss.' },
+  { id:'bear-put-spread', name:'Bear Put Spread', view:'Bearish',
+    profile:'Limited profit (width − debit) · limited loss (debit)',
+    legs:[{type:'put',strike:110,premium:5,qty:1},{type:'put',strike:100,premium:2.2,qty:-1}],
+    desc:'Buy a higher-strike put, sell a lower-strike put. Bearish at a discount, with defined risk.' },
+  { id:'long-straddle', name:'Long Straddle', view:'Volatility',
+    profile:'Unlimited profit both ways · loss = both premiums',
+    legs:[{type:'call',strike:100,premium:5.5,qty:1},{type:'put',strike:100,premium:5,qty:1}],
+    desc:'Call + put at the same strike: long volatility. Wins on a big move either way; bleeds theta if the stock sits still.' },
+  { id:'short-straddle', name:'Short Straddle', view:'Volatility (short)',
+    profile:'Profit = both premiums · unlimited loss both ways',
+    legs:[{type:'call',strike:100,premium:5.5,qty:-1},{type:'put',strike:100,premium:5,qty:-1}],
+    desc:'Sell a call and a put at the same strike. Pure theta/volatility harvest — the iron butterfly/condor add wings to limit the risk.' },
+  { id:'long-strangle', name:'Long Strangle', view:'Volatility',
+    profile:'Unlimited profit both ways · loss = both premiums',
+    legs:[{type:'call',strike:105,premium:3,qty:1},{type:'put',strike:95,premium:3,qty:1}],
+    desc:'Straddle with OTM strikes — cheaper, needs a bigger move. A common way to buy cheap expected volatility.' },
+  { id:'short-strangle', name:'Short Strangle', view:'Volatility (short)',
+    profile:'Profit = both premiums · unlimited loss both ways',
+    legs:[{type:'call',strike:105,premium:3,qty:-1},{type:'put',strike:95,premium:3,qty:-1}],
+    desc:'Sell an OTM call and put. Wider comfort zone than a straddle, higher margin, tail-risk awareness required.' },
+  { id:'iron-condor', name:'Iron Condor', view:'Neutral (short vol)',
+    profile:'Max profit = net credit · loss = width − credit',
+    legs:[{type:'put',strike:95,premium:3,qty:-1},{type:'put',strike:90,premium:1.5,qty:1},
+          {type:'call',strike:105,premium:3,qty:-1},{type:'call',strike:110,premium:1.5,qty:1}],
+    desc:'Short strangle + OTM wings. Earns the credit if spot stays between the inner strikes; wings cap the loss. The classic income/theta engine.' },
+  { id:'iron-butterfly', name:'Iron Butterfly', view:'Neutral (short vol)',
+    profile:'Max profit = net credit · loss = width − credit',
+    legs:[{type:'put',strike:100,premium:3,qty:-1},{type:'call',strike:100,premium:3.5,qty:-1},
+          {type:'put',strike:95,premium:1,qty:1},{type:'call',strike:105,premium:1,qty:1}],
+    desc:'Short straddle + wings at ±5. Tighter profit zone than the condor, higher credit per unit of risk near the money.' },
+  { id:'call-butterfly', name:'Long Call Butterfly', view:'Neutral (long vol at wings)',
+    profile:'Max profit at middle strike · loss = net debit',
+    legs:[{type:'call',strike:95,premium:8.5,qty:1},{type:'call',strike:100,premium:5,qty:-2},
+          {type:'call',strike:105,premium:2.5,qty:1}],
+    desc:'Buy one low call, sell two ATM calls, buy one high call. Profits if spot lands exactly at the middle strike at expiry.' },
+  { id:'calendar', name:'Calendar Spread (call)', view:'Neutral with time',
+    profile:'Profit from time decay of the short leg (illustrative)',
+    custom:true,
+    customSvg:
+      '<svg viewBox="0 0 460 300" role="img" aria-label="Calendar spread illustrative payoff">' +
+      '<line x1="30" y1="220" x2="430" y2="220" stroke="#33405a" stroke-width="1.5"/>' +
+      '<path d="M 60 240 L 130 235 C 160 150, 200 60, 230 55 C 260 60, 300 150, 330 235 L 400 240" fill="none" stroke="#4ea1ff" stroke-width="2.5"/>' +
+      '<path d="M 130 235 C 160 150, 200 60, 230 55 C 260 60, 300 150, 330 235 L 130 235 Z" fill="rgba(46,204,113,.18)"/>' +
+      '<line x1="230" y1="60" x2="230" y2="240" stroke="#6b7a94" stroke-dasharray="4 3"/>' +
+      '<text x="218" y="256" fill="#6b7a94" font-size="10">K</text>' +
+      '<text x="150" y="40" fill="#93a0b8" font-size="11">P&amp;L at near-expiry (illustrative)</text>' +
+      '<text x="40" y="255" fill="#6b7a94" font-size="9">spot →</text>' +
+      '<text x="60" y="80" fill="#6b7a94" font-size="9">max profit ≈ θ of short leg</text>' +
+      '</svg>',
+    desc:'Sell a near-dated call, buy a far-dated call at the same strike; profit from the time-decay gap (θ of the short leg &gt; θ of the long leg). The diagram is illustrative: the far leg\'s value at the near expiry depends on the underlying\'s level — price it with Chapter 2\'s BS explorer.' },
+  { id:'collar', name:'Protective Collar', view:'Bullish (capped & floored)',
+    profile:'Upside capped at call strike · downside floored at put strike',
+    legs:[{type:'stock',price:100,qty:1},{type:'put',strike:95,premium:2.5,qty:1},{type:'call',strike:105,premium:3.5,qty:-1}],
+    desc:'Stock + protective put financed by selling a call. Nearly free insurance: upside beyond 105 is traded away to fund a floor at 95.' },
+  { id:'box', name:'Long Box Spread', view:'Arbitrage',
+    profile:'Flat payoff = width − net debit (riskless if filled well)',
+    legs:[{type:'call',strike:100,premium:5,qty:1},{type:'call',strike:110,premium:2,qty:-1},
+          {type:'put',strike:110,premium:4.8,qty:1},{type:'put',strike:100,premium:2.2,qty:-1}],
+    desc:'Bull call spread + bear put spread. Payoff is flat for any spot — a synthetic risk-free loan. In BS/IV mode parity is enforced, so the line is flat automatically.' },
+  { id:'conversion', name:'Conversion', view:'Arbitrage',
+    profile:'Flat payoff = K − net cost (riskless if filled well)',
+    legs:[{type:'stock',price:100,qty:1},{type:'put',strike:100,premium:4.5,qty:1},{type:'call',strike:100,premium:5,qty:-1}],
+    desc:'Stock + long put + short call at the same strike: a synthetic short. By put–call parity the position must be worth K at expiry — any cheaper fill is lockable arbitrage.' },
+  { id:'backspread', name:'Call Backspread (ratio)', view:'Bullish / long vol',
+    profile:'Unlimited upside · small loss in the middle',
+    legs:[{type:'call',strike:100,premium:5,qty:-1},{type:'call',strike:105,premium:2.5,qty:2}],
+    desc:'Sell one ATM call, buy two OTM calls (1×2 ratio). Free to set up; profits hugely on a breakout, small loss in between.' }
+];
+
+var cardState = {};
+function buildStrategyCard(st){
+  if (st.custom){
+    var cc = document.createElement('div'); cc.className = 'card';
+    cc.innerHTML = '<span class="chip neutral">' + st.view + '</span><h3>' + st.name + '</h3><p class="tagline">' + st.profile + '</p>' +
+      '<div class="chart">' + st.customSvg + '</div><div class="meta"><div><b>Risk</b>' + st.profile + '</div></div><p class="desc">' + st.desc + '</p>';
+    $('cards').appendChild(cc);
+    return;
+  }
+  var stt = { mode:'bs', T:45, r:5, q:0, iv:25, spot:100, legs: JSON.parse(JSON.stringify(st.legs)) };
+  cardState[st.id] = stt;
+  var view = st.view.toLowerCase();
+  var chipCls = view.indexOf('bull') >= 0 ? 'bull' : (view.indexOf('bear') >= 0 ? 'bear' : (view.indexOf('vol') >= 0 ? 'vol' : 'neutral'));
+  var cfg = '<div class="cfg-sec">Premium source</div>' + segRow('m-' + st.id, [['manual','Manual (type any premium)'], ['bs','BS from IV (Black–Scholes)']], 'bs');
+  cfg += '<div class="cfg-sec">Pricing model — used in BS mode &amp; for the Greeks</div>';
+  cfg += numRow('g-' + st.id + '-T', 'Time to expiry (days)', stt.T, 1, 1, 1825);
+  cfg += numRow('g-' + st.id + '-r', 'Risk-free rate r (%)', stt.r, 0.1, 0, 20);
+  cfg += numRow('g-' + st.id + '-q', 'Dividend yield q (%)', stt.q, 0.1, 0, 10);
+  cfg += numRow('g-' + st.id + '-iv', 'Implied vol σ (%)', stt.iv, 0.5, 1, 150);
+  cfg += '<div class="cfg-sec">Legs — strike editable; premium auto-computed in BS mode</div>';
+  st.legs.forEach(function(leg, i){
+    if (leg.type === 'stock'){
+      cfg += numRow('l-' + st.id + '-' + i + '-p', 'Stock — buy @ (qty ' + leg.qty + ')', leg.price, 0.5, 0.1, 1000);
+    } else {
+      cfg += numRow('l-' + st.id + '-' + i + '-k', (leg.type === 'call' ? 'Call' : 'Put') + ' qty ' + (leg.qty > 0 ? '+' : '−') + Math.abs(leg.qty) + ' — strike', leg.strike, 0.5, 0.1, 1000);
+      cfg += numRow('l-' + st.id + '-' + i + '-p', '&nbsp;&nbsp;&nbsp;&nbsp;premium', leg.premium, 0.01, 0, 1000);
+    }
+  });
+  var card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = '<span class="chip ' + chipCls + '">' + st.view + '</span><h3>' + st.name + '</h3><p class="tagline">' + st.profile + '</p>' +
+    '<div class="chart" id="chart-' + st.id + '"></div>' +
+    '<div class="meta" id="meta-' + st.id + '"></div>' +
+    '<div class="greek-row" id="greek-' + st.id + '"></div>' +
+    '<details class="cfg"><summary>⚙ Configure — all variables, incl. IV</summary><div class="cfg-body">' + cfg + '</div></details>' +
+    '<div class="slider-wrap"><label for="sl-' + st.id + '">Spot S:</label>' +
+    '<input type="range" id="sl-' + st.id + '" min="50" max="150" step="0.5" value="100">' +
+    '<input type="number" id="sn-' + st.id + '" value="100" step="0.5" style="width:82px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:7px;padding:4px 7px;font-size:.82rem">' +
+    '<span class="out" id="out-' + st.id + '"></span></div>' +
+    '<p class="desc">' + st.desc + '</p>';
+  $('cards').appendChild(card);
+  var cfgEl = card.querySelector('details.cfg');
+  cfgEl.addEventListener('input', function(){ stratRedraw(st); });
+  cfgEl.addEventListener('change', function(){ stratRedraw(st); });
+  var sl = $('sl-' + st.id), sn = $('sn-' + st.id);
+  sl.addEventListener('input', function(){ cardState[st.id].spot = parseFloat(sl.value); sn.value = sl.value; stratRedraw(st); });
+  sn.addEventListener('input', function(){ cardState[st.id].spot = parseFloat(sn.value); sl.value = sn.value; stratRedraw(st); });
+  stratRedraw(st);
+}
+// theoretical max profit / max loss over S ∈ [0,∞): extremes sit at S=0, a strike, or the S→∞ asymptote
+function positionExtremes(legs){
+  var strikes = [];
+  legs.forEach(function(l){ if (l.strike != null) strikes.push(l.strike); });
+  var rightSlope = 0;
+  legs.forEach(function(l){ rightSlope += (l.type === 'call' ? l.qty : (l.type === 'stock' ? l.qty : 0)); });
+  var maxV = -Infinity, minV = Infinity;
+  [0].concat(strikes).forEach(function(s){
+    var v = positionPayoff(s, legs);
+    if (v > maxV) maxV = v;
+    if (v < minV) minV = v;
+  });
+  return {
+    maxProfit: rightSlope > 1e-9 ? Infinity : maxV,
+    maxLoss:   rightSlope < -1e-9 ? -Infinity : minV
+  };
+}
+function fmtPL(v){
+  if (v === Infinity) return '∞ (unbounded)';
+  if (v === -Infinity) return '−∞ (unbounded)';
+  return (v < 0 ? '−$' + (-v).toFixed(2) : '$' + v.toFixed(2));
+}
+function stratRedraw(st){
+  var stt = cardState[st.id];  stt.T = Math.max(1, v('g-' + st.id + '-T') || 45) / 365;
+  stt.r = (v('g-' + st.id + '-r') || 5) / 100;
+  stt.q = (v('g-' + st.id + '-q') || 0) / 100;
+  stt.iv = (v('g-' + st.id + '-iv') || 25) / 100;
+  var mode = ((document.querySelector('input[name="m-' + st.id + '"]:checked') || {}).value) || 'bs';
+  var spot = stt.spot || 100;
+  var legs = [];
+  st.legs.forEach(function(leg, i){
+    if (leg.type === 'stock'){
+      var price = v('l-' + st.id + '-' + i + '-p') || leg.price;
+      legs.push({ type: 'stock', price: price, qty: leg.qty });
+    } else {
+      var k = v('l-' + st.id + '-' + i + '-k') || leg.strike;
+      var prem;
+      if (mode === 'bs'){
+        prem = bsPrice(spot, k, stt.T, stt.r, stt.iv, stt.q, leg.type === 'call');
+        var pin = $('l-' + st.id + '-' + i + '-p');
+        if (pin){ pin.value = prem.toFixed(2); pin.disabled = true; }
+      } else {
+        prem = v('l-' + st.id + '-' + i + '-p');
+        if (!isFinite(prem)) prem = leg.premium;
+        var pin2 = $('l-' + st.id + '-' + i + '-p');
+        if (pin2) pin2.disabled = false;
+      }
+      legs.push({ type: leg.type, strike: k, premium: prem, qty: leg.qty });
+    }
+  });
+  var curve = curveData(legs);
+  var chart = $('chart-' + st.id);
+  chart.innerHTML = payoffSVG(curve, legs);
+  var sl = $('sl-' + st.id), sn = $('sn-' + st.id);
+  if (sl){
+    sl.min = curve.x0.toFixed(2); sl.max = curve.x1.toFixed(2);
+    if (spot < curve.x0 || spot > curve.x1){ spot = Math.min(Math.max(spot, curve.x0), curve.x1); stt.spot = spot; }
+    sl.value = spot; if (sn) sn.value = spot;
+  }
+  var net = netCashflow(legs);
+  var bes = breakevens(curve.pts);
+  var ext = positionExtremes(legs);
+  var netTxt = net < -1e-9 ? 'Debit −$' + (-net).toFixed(2) : (net > 1e-9 ? 'Credit +$' + net.toFixed(2) : 'Zero cost');
+  var beTxt = bes.length ? bes.map(function(b){ return b.toFixed(2); }).join(' · ') : '—';
+  $('meta-' + st.id).innerHTML =
+    '<div><b>Entry</b>' + netTxt + '</div>' +
+    '<div><b>Breakeven</b>' + beTxt + '</div>' +
+    '<div><b>Max profit</b>' + fmtPL(ext.maxProfit) + '</div>' +
+    '<div><b>Max loss</b>' + fmtPL(ext.maxLoss) + '</div>';
+  var gd = 0, gg = 0, gt = 0, gv = 0, gr = 0;
+  legs.forEach(function(leg){
+    if (leg.type === 'stock'){ gd += leg.qty; return; }
+    var g = bsGreeks(spot, leg.strike, stt.T, stt.r, stt.iv, stt.q, leg.type === 'call');
+    gd += leg.qty * g.delta; gg += leg.qty * g.gamma; gt += leg.qty * g.theta; gv += leg.qty * g.vega; gr += leg.qty * g.rho;
+  });
+  $('greek-' + st.id).innerHTML =
+    '<span class="g">Δ <b>' + gd.toFixed(3) + '</b></span>' +
+    '<span class="g">Γ <b>' + gg.toFixed(4) + '</b></span>' +
+    '<span class="g">Θ/day <b>' + (gt/365).toFixed(3) + '</b></span>' +
+    '<span class="g">ν/pt <b>' + (gv/100).toFixed(3) + '</b></span>' +
+    '<span class="g">ρ/% <b>' + (gr/100).toFixed(3) + '</b></span>' +
+    '<span class="g" style="color:var(--dim)">BS-model (European) Greeks · S=' + spot.toFixed(1) + ' · σ=' + (stt.iv*100).toFixed(1) + '%</span>';
+  var svg = chart.querySelector('svg');
+  var NS = 'http://www.w3.org/2000/svg';
+  var dot = document.createElementNS(NS, 'circle');
+  dot.setAttribute('r', '4.5'); dot.setAttribute('fill', '#0d1117');
+  dot.setAttribute('stroke', '#7cc0ff'); dot.setAttribute('stroke-width', '2');
+  svg.appendChild(dot);
+  var vline = document.createElementNS(NS, 'line');
+  vline.setAttribute('stroke', '#7cc0ff'); vline.setAttribute('stroke-dasharray', '3 3'); vline.setAttribute('stroke-width', '1');
+  svg.appendChild(vline);
+  var W = 470, H = 300, M = 44;
+  var X = function(x){ return M + (x - curve.x0)/(curve.x1 - curve.x0) * (W - 2*M); };
+  var Y = function(y){ return (H - M) - (y - curve.y0)/(curve.y1 - curve.y0) * (H - 2*M); };
+  var pay = positionPayoff(spot, legs);
+  dot.setAttribute('cx', X(spot).toFixed(1)); dot.setAttribute('cy', Y(pay).toFixed(1));
+  vline.setAttribute('x1', X(spot).toFixed(1)); vline.setAttribute('y1', (H-M).toFixed(1));
+  vline.setAttribute('x2', X(spot).toFixed(1)); vline.setAttribute('y2', M.toFixed(1));
+  var out = $('out-' + st.id);
+  if (out) out.textContent = 'S=' + spot.toFixed(1) + ' → P&L ' + (pay < 0 ? '−$' + (-pay).toFixed(2) : '$' + pay.toFixed(2));
+}
+
+/* ---------- boot ---------- */
+initBS();
+initGreeksExp();
+initTheta();
+initIVSurface();
+initIVCalc();
+initMC();
+initHedge();
+initBin();
+initBound();
+initFD();
+STRATEGIES.forEach(buildStrategyCard);
+</script>
+</body>
+</html>
