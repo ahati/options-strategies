@@ -147,6 +147,15 @@
   .toc ol{margin:8px 0;padding-left:20px;color:var(--muted)}
   .toc a{color:var(--accent2);text-decoration:none}
   .toc a:hover{text-decoration:underline}
+  .chart-tip{position:fixed;z-index:90;background:var(--card);border:1px solid var(--line2);border-radius:9px;
+     padding:7px 10px;font-size:.76rem;pointer-events:none;box-shadow:0 6px 22px rgba(0,0,0,.28);min-width:110px}
+  .chart-tip-row{display:flex;align-items:center;gap:7px;margin:2px 0;color:var(--muted)}
+  .chart-tip-key{width:12px;height:3px;border-radius:2px;flex:none}
+  .chart-tip-row b{margin-left:auto;color:var(--text);font-variant-numeric:tabular-nums;padding-left:10px}
+  .chart-tip-head{color:var(--dim);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+  .chart-hit{position:absolute;inset:0;cursor:crosshair}
+  .chart-hit:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -1549,6 +1558,114 @@ function lineChartSVG(o){
   return s;
 }
 
+/* ---------- tooltip + crosshair ---------- */
+var tipEl = null;
+function tooltip(){
+  if (!tipEl){ tipEl = document.createElement('div'); tipEl.className = 'chart-tip'; tipEl.style.display = 'none'; document.body.appendChild(tipEl); }
+  return tipEl;
+}
+function showTip(x, y, rows){
+  var t = tooltip();
+  t.textContent = '';
+  rows.forEach(function(r){
+    if (r.head){
+      var h = document.createElement('div'); h.className = 'chart-tip-head'; h.textContent = r.label; t.appendChild(h); return;
+    }
+    var div = document.createElement('div'); div.className = 'chart-tip-row';
+    var key = document.createElement('span'); key.className = 'chart-tip-key'; key.style.background = r.color;
+    var name = document.createElement('span'); name.textContent = r.label;
+    var val = document.createElement('b'); val.textContent = r.value;
+    div.appendChild(key); div.appendChild(name); div.appendChild(val); t.appendChild(div);
+  });
+  t.style.display = 'block';
+  var w = t.offsetWidth, h2 = t.offsetHeight;
+  t.style.left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8) + 'px';
+  t.style.top = Math.min(Math.max(8, y - h2 - 10), window.innerHeight - h2 - 8) + 'px';
+}
+function hideTip(){ if (tipEl) tipEl.style.display = 'none'; }
+
+function attachCrosshair(el, o){
+  if (!el) return;
+  var svg = el.querySelector('svg'); if (!svg) return;
+  var W = o.W || 470, H = o.H || 300, M = o.M || 44;
+  var R = chartRanges(o), x0 = R.x0, x1 = R.x1;
+  var P = pal(), NS = 'http://www.w3.org/2000/svg';
+  var cross = document.createElementNS(NS, 'line');
+  cross.setAttribute('stroke', P.dim); cross.setAttribute('stroke-dasharray', '3 3'); cross.setAttribute('visibility', 'hidden');
+  svg.appendChild(cross);
+  var dotEls = o.series.map(function(se){
+    var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', '3.5'); c.setAttribute('fill', se.color || P.call);
+    c.setAttribute('stroke', P.surface); c.setAttribute('stroke-width', '2'); c.setAttribute('visibility', 'hidden');
+    svg.appendChild(c); return c;
+  });
+  el.style.position = 'relative';
+  var ov = document.createElement('div');
+  ov.className = 'chart-hit'; ov.setAttribute('tabindex', '0');
+  el.appendChild(ov);
+  function X(x){ return M + (x - x0)/(x1 - x0) * (W - 2*M); }
+  function Y(y){ return (H - M) - (y - R.y0)/(R.y1 - R.y0) * (H - 2*M); }
+  function snap(dx){
+    var best = null;
+    o.series.forEach(function(se){ se.pts.forEach(function(p){ if (!best || Math.abs(p[0]-dx) < Math.abs(best[0]-dx)) best = p; }); });
+    return best ? best[0] : null;
+  }
+  function show(bx, cx, cy){
+    cross.setAttribute('x1', X(bx)); cross.setAttribute('x2', X(bx));
+    cross.setAttribute('y1', M); cross.setAttribute('y2', H - M);
+    cross.setAttribute('visibility', 'visible');
+    var rows = [{ head: true, label: (o.fmtX || fmtN)(bx) }];
+    o.series.forEach(function(se, i){
+      var bp = null;
+      se.pts.forEach(function(p){ if (!bp || Math.abs(p[0]-bx) < Math.abs(bp[0]-bx)) bp = p; });
+      if (bp){
+        if (dotEls[i]){ dotEls[i].setAttribute('cx', X(bp[0])); dotEls[i].setAttribute('cy', Y(bp[1])); dotEls[i].setAttribute('visibility', 'visible'); }
+        var lbl = se.label || (o.legend && o.legend[i] ? o.legend[i].label : 'value');
+        rows.push({ color: se.color || P.call, label: lbl, value: (o.fmtY || fmtN)(bp[1]) });
+      }
+    });
+    showTip(cx, cy, rows);
+  }
+  function hide(){
+    cross.setAttribute('visibility', 'hidden');
+    dotEls.forEach(function(c){ c.setAttribute('visibility', 'hidden'); });
+    hideTip();
+  }
+  ov.addEventListener('pointermove', function(ev){
+    var r = svg.getBoundingClientRect();
+    var dx = x0 + (((ev.clientX - r.left) * (W / r.width)) - M) / (W - 2*M) * (x1 - x0);
+    var bx = snap(dx); if (bx == null) return;
+    show(bx, ev.clientX, ev.clientY);
+  });
+  ov.addEventListener('pointerleave', hide);
+  ov.addEventListener('focus', function(){
+    var bx = snap((x0 + x1) / 2); if (bx == null) return;
+    var r = el.getBoundingClientRect();
+    show(bx, r.left + r.width/2, r.top + 24);
+  });
+  ov.addEventListener('blur', hide);
+  ov.addEventListener('keydown', function(ev){ if (ev.key === 'Escape'){ hide(); ov.blur(); } });
+}
+function chartSummary(o){
+  var R = chartRanges(o);
+  var parts = ['Chart. X from ' + fmtN(R.x0) + ' to ' + fmtN(R.x1) + '; Y from ' + fmtN(R.y0) + ' to ' + fmtN(R.y1) + '.'];
+  o.series.forEach(function(se, i){
+    if (!se.pts || !se.pts.length) return;
+    var lbl = se.label || (o.legend && o.legend[i] ? o.legend[i].label : 'series ' + (i+1));
+    var last = se.pts[se.pts.length - 1];
+    parts.push(lbl + ': ' + se.pts.length + ' points, last value ' + fmtN(last[1]) + ' at x ' + fmtN(last[0]) + '.');
+  });
+  return parts.join(' ');
+}
+function renderLineChart(el, o){
+  if (!el) return;
+  el.innerHTML = lineChartSVG(o);
+  var sr = document.createElement('div');
+  sr.className = 'sr-only'; sr.textContent = chartSummary(o);
+  el.appendChild(sr);
+  attachCrosshair(el, o);
+}
+
 /* ---------- payoff diagram (strategy cards) ---------- */
 function payoffSVG(curve, legs){
   var P = pal();
@@ -1701,36 +1818,43 @@ function initBS(){
       cpts.push([x, bsPrice(x,K,T,r,sig,q,true)]);
       ppts.push([x, bsPrice(x,K,T,r,sig,q,false)]);
     }
-    $('bs-price-chart').innerHTML = lineChartSVG({ series: [
-        { pts: cpts, color: '#4ea1ff', width: 2.2 },
-        { pts: ppts, color: '#2ecc71', width: 2.2 }],
+    renderLineChart($('bs-price-chart'), { series: [
+        { pts: cpts, color: pal().call, width: 2.2, label: 'Call' },
+        { pts: ppts, color: pal().put, width: 2.2, label: 'Put' }],
       vlines: [{ x: K, label: 'K' }], hline: 0,
-      legend: [{ color: '#4ea1ff', label: 'Call' }, { color: '#2ecc71', label: 'Put' }],
-      xLabel: 'spot S', yLabel: 'price' });
+      legend: [{ color: pal().call, label: 'Call' }, { color: pal().put, label: 'Put' }],
+      xLabel: 'spot S', yLabel: 'price', aria: 'Call and put prices vs spot' });
     function gk(fn){
       var out = [];
       for (var x2 = lo; x2 <= hi; x2 += step) out.push([x2, fn(x2)]);
       return out;
     }
     var charts = [
-      ['Δ delta', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).delta; }), '#4ea1ff'],
-                   [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).delta; }), '#2ecc71']], 'shares'],
-      ['Γ gamma', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).gamma; }), '#4ea1ff'],
-                   [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).gamma; }), '#2ecc71']], 'per $1'],
-      ['Θ / year', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).theta; }), '#4ea1ff'],
-                    [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).theta; }), '#2ecc71']], '$/yr'],
-      ['ν / vol pt', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).vega/100; }), '#4ea1ff'],
-                      [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).vega/100; }), '#2ecc71']], '$/pt'],
-      ['ρ / 1% rate', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).rho/100; }), '#4ea1ff'],
-                       [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).rho/100; }), '#2ecc71']], '$/1%']
+      ['Δ delta', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).delta; }), pal().call],
+                   [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).delta; }), pal().put]], 'shares'],
+      ['Γ gamma', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).gamma; }), pal().call],
+                   [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).gamma; }), pal().put]], 'per $1'],
+      ['Θ / year', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).theta; }), pal().call],
+                    [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).theta; }), pal().put]], '$/yr'],
+      ['ν / vol pt', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).vega/100; }), pal().call],
+                      [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).vega/100; }), pal().put]], '$/pt'],
+      ['ρ / 1% rate', [[gk(function(x){ return bsGreeks(x,K,T,r,sig,q,true).rho/100; }), pal().call],
+                       [gk(function(x){ return bsGreeks(x,K,T,r,sig,q,false).rho/100; }), pal().put]], '$/1%']
     ];
-    var h = '';
+    var host = $('bs-greek-charts');
+    host.innerHTML = '';
     charts.forEach(function(ch){
-      h += '<div><div style="font-size:.7rem;color:var(--dim);margin:2px 0">' + ch[0] + ' <span style="color:var(--muted)">(' + ch[2] + ')</span></div>' +
-           lineChartSVG({ series: [{ pts: ch[1][0][0], color: ch[1][0][1] }, { pts: ch[1][1][0], color: ch[1][1][1] }],
-             W: 240, H: 150, M: 30, legend: [{ color: '#4ea1ff', label: 'C' }, { color: '#2ecc71', label: 'P' }] }) + '</div>';
+      var d = document.createElement('div');
+      d.innerHTML = '<div style="font-size:.7rem;color:var(--dim);margin:2px 0">' + ch[0] + ' <span style="color:var(--muted)">(' + ch[2] + ')</span></div>';
+      var c = document.createElement('div');
+      renderLineChart(c, { series: [
+          { pts: ch[1][0][0], color: ch[1][0][1], label: 'Call' },
+          { pts: ch[1][1][0], color: ch[1][1][1], label: 'Put' }],
+        W: 240, H: 150, M: 36, aria: ch[0] + ' vs spot',
+        legend: [{ color: pal().call, label: 'C' }, { color: pal().put, label: 'P' }] });
+      d.appendChild(c);
+      host.appendChild(d);
     });
-    $('bs-greek-charts').innerHTML = h;
   }
   bindCfg('bs-cfg', draw);
 }
@@ -1746,24 +1870,32 @@ function initGreeksExp(){
       return out;
     }
     var charts = [
-      ['Δ', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).delta; }), '#4ea1ff'],
-             [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).delta; }), '#2ecc71']]],
-      ['Γ', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).gamma; }), '#4ea1ff'],
-             [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).gamma; }), '#2ecc71']]],
-      ['Θ/yr', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).theta; }), '#4ea1ff'],
-                [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).theta; }), '#2ecc71']]],
-      ['ν/pt', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).vega/100; }), '#4ea1ff'],
-                [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).vega/100; }), '#2ecc71']]],
-      ['ρ/%', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).rho/100; }), '#4ea1ff'],
-               [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).rho/100; }), '#2ecc71']]]
+      ['Δ', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).delta; }), pal().call],
+             [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).delta; }), pal().put]]],
+      ['Γ', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).gamma; }), pal().call],
+             [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).gamma; }), pal().put]]],
+      ['Θ/yr', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).theta; }), pal().call],
+                [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).theta; }), pal().put]]],
+      ['ν/pt', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).vega/100; }), pal().call],
+                [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).vega/100; }), pal().put]]],
+      ['ρ/%', [[gk(function(s){ return bsGreeks(S,K,T,r,s,q,true).rho/100; }), pal().call],
+               [gk(function(s){ return bsGreeks(S,K,T,r,s,q,false).rho/100; }), pal().put]]]
     ];
-    var h = '';
+    var host = document.createElement('div'); host.className = 'mini-grid';
     charts.forEach(function(ch){
-      h += '<div><div style="font-size:.7rem;color:var(--dim);margin:2px 0">' + ch[0] + ' vs implied σ</div>' +
-           lineChartSVG({ series: [{ pts: ch[1][0][0], color: ch[1][0][1] }, { pts: ch[1][1][0], color: ch[1][1][1] }],
-             W: 240, H: 150, M: 30, xLabel: 'σ (%)', legend: [{ color: '#4ea1ff', label: 'C' }, { color: '#2ecc71', label: 'P' }] }) + '</div>';
+      var d = document.createElement('div');
+      d.innerHTML = '<div style="font-size:.7rem;color:var(--dim);margin:2px 0">' + ch[0] + ' vs implied σ</div>';
+      var c = document.createElement('div');
+      renderLineChart(c, { series: [
+          { pts: ch[1][0][0], color: ch[1][0][1], label: 'Call' },
+          { pts: ch[1][1][0], color: ch[1][1][1], label: 'Put' }],
+        W: 240, H: 150, M: 36, xLabel: 'σ (%)', aria: ch[0] + ' vs implied σ',
+        legend: [{ color: pal().call, label: 'C' }, { color: pal().put, label: 'P' }] });
+      d.appendChild(c);
+      host.appendChild(d);
     });
-    $('greeks-exp').innerHTML = '<div class="mini-grid">' + h + '</div>';
+    $('greeks-exp').innerHTML = '';
+    $('greeks-exp').appendChild(host);
   }
   bindCfg('bs-cfg', draw);
 }
@@ -1785,11 +1917,13 @@ function initTheta(){
       ic.push([days, Math.max(S-K,0)]);
       ip.push([days, Math.max(K-S,0)]);
     }
-    $('theta-exp').innerHTML = lineChartSVG({ series: [
-        { pts: cpts, color: '#4ea1ff', width: 2.2 }, { pts: ppts, color: '#2ecc71', width: 2.2 },
-        { pts: ic, color: '#4ea1ff', width: 1.2, dash: '4 3' }, { pts: ip, color: '#2ecc71', width: 1.2, dash: '4 3' }],
-      xLabel: 'days to expiry', yLabel: 'option price',
-      legend: [{ color: '#4ea1ff', label: 'Call' }, { color: '#2ecc71', label: 'Put' }] });
+    renderLineChart($('theta-exp'), { series: [
+        { pts: cpts, color: pal().call, width: 2.2, label: 'Call' },
+        { pts: ppts, color: pal().put, width: 2.2, label: 'Put' },
+        { pts: ic, color: pal().call, width: 1.2, dash: '4 3', label: 'Call intrinsic' },
+        { pts: ip, color: pal().put, width: 1.2, dash: '4 3', label: 'Put intrinsic' }],
+      xLabel: 'days to expiry', yLabel: 'option price', aria: 'Option price vs days to expiry',
+      legend: [{ color: pal().call, label: 'Call' }, { color: pal().put, label: 'Put' }, { color: pal().call, label: 'intrinsic', dash: '4 3' }] });
   }
   bindCfg('theta-cfg', draw);
 }
@@ -1809,7 +1943,7 @@ function initIVSurface(){
     var S0 = v('ivs-S0'), s0 = v('ivs-s0'), sk = v('ivs-skew'), cv = v('ivs-conv'), tm = v('ivs-term');
     if (!(S0 > 0 && s0 > 0)) return;
     var Ts = [v('ivs-T1')/12, v('ivs-T2')/12, v('ivs-T3')/12];
-    var series = [], legend = [], cols = ['#4ea1ff', '#7cc0ff', '#b48cff'];
+    var series = [], legend = [], cols = [pal().seq[1], pal().seq[2], pal().seq[3]];
     var lo = 0.6*S0, hi = 1.4*S0;
     Ts.forEach(function(Ty, i){
       var pts = [];
@@ -1817,11 +1951,13 @@ function initIVSurface(){
         var m = (k - S0)/S0 * 100;
         pts.push([k, s0 + sk*(m/10) + cv*Math.pow(m/10,2) + tm*Ty]);
       }
-      series.push({ pts: pts, color: cols[i], width: 2.2 });
-      legend.push({ color: cols[i], label: Math.round(Ty*12) + 'm' });
+      var lbl = Math.round(Ty*12) + 'm';
+      series.push({ pts: pts, color: cols[i], width: 2.2, label: lbl });
+      legend.push({ color: cols[i], label: lbl });
     });
-    $('iv-surface').innerHTML = lineChartSVG({ series: series, legend: legend,
-      vlines: [{ x: S0, label: 'ATM' }], xLabel: 'strike K', yLabel: 'implied vol (%)' });
+    renderLineChart($('iv-surface'), { series: series, legend: legend, endLabels: true,
+      vlines: [{ x: S0, label: 'ATM' }], xLabel: 'strike K', yLabel: 'implied vol (%)',
+      aria: 'Implied volatility smile by strike and maturity' });
     var out = '';
     Ts.forEach(function(Ty, i){
       out += '<div class="pill"><b>σ(' + Math.round(Ty*12) + 'm, ATM) = ' + (s0 + tm*Ty).toFixed(2) + '%</b>term effect ' +
@@ -1893,11 +2029,13 @@ function initMC(){
       '<svg viewBox="0 0 320 200">' + hs + '</svg>';
     var conv = mcConvergence(S,K,T,r,sig,q,type === 'call', n, seed, 200);
     var last = conv[conv.length - 1];
-    $('mc-conv').innerHTML = '<div style="font-size:.7rem;color:var(--dim)">Running mean → BS (dashed)</div>' +
-      lineChartSVG({ series: [
-          { pts: conv, color: '#4ea1ff', width: 1.8 },
-          { pts: [[conv[0][0], bs], [last[0], bs]], color: '#ffc857', width: 1.6, dash: '5 3' }],
-        W: 470, H: 200, M: 36, xLabel: 'number of paths', yLabel: 'MC price' });
+    $('mc-conv').innerHTML = '<div style="font-size:.7rem;color:var(--dim)">Running mean → BS (dashed)</div>';
+    var mcConvHost = document.createElement('div');
+    $('mc-conv').appendChild(mcConvHost);
+    renderLineChart(mcConvHost, { series: [
+        { pts: conv, color: pal().call, width: 1.8, label: 'MC running mean' },
+        { pts: [[conv[0][0], bs], [last[0], bs]], color: pal().be, width: 1.6, dash: '5 3', label: 'Black–Scholes' }],
+      W: 470, H: 200, M: 36, xLabel: 'number of paths', yLabel: 'MC price', aria: 'Monte Carlo convergence to Black-Scholes' });
   }
   bindCfg('mc-cfg', draw);
 }
@@ -1923,14 +2061,15 @@ function initHedge(){
       hPts.push([d.t[i]*365, d.hedged[i]]);
       uPts.push([d.t[i]*365, d.unhedged[i]]);
     }
-    $('hedge-sim').innerHTML = '<div class="two-col">' +
-      '<div class="chart">' + lineChartSVG({ series: [{ pts: pathPts, color: '#6b7a94', width: 1.6 }],
-        W: 470, H: 230, M: 38, xLabel: 'days', yLabel: 'spot path' }) + '</div>' +
-      '<div class="chart">' + lineChartSVG({ series: [
-          { pts: hPts, color: '#4ea1ff', width: 2 },
-          { pts: uPts, color: '#2ecc71', width: 1.8, dash: '4 3' }],
-        W: 470, H: 230, M: 38, hline: 0, xLabel: 'days', yLabel: 'P&L',
-        legend: [{ color: '#4ea1ff', label: 'delta-hedged' }, { color: '#2ecc71', label: 'unhedged' }] }) + '</div></div>';
+    var sim = $('hedge-sim');
+    sim.innerHTML = '<div class="two-col"><div class="chart" id="hd-path"></div><div class="chart" id="hd-pl"></div></div>';
+    renderLineChart($('hd-path'), { series: [{ pts: pathPts, color: pal().dim, width: 1.6, label: 'spot' }],
+      W: 470, H: 230, M: 38, xLabel: 'days', yLabel: 'spot path', aria: 'Simulated spot path' });
+    renderLineChart($('hd-pl'), { series: [
+        { pts: hPts, color: pal().call, width: 2, label: 'delta-hedged' },
+        { pts: uPts, color: pal().put, width: 1.8, dash: '4 3', label: 'unhedged' }],
+      W: 470, H: 230, M: 38, hline: 0, xLabel: 'days', yLabel: 'P&L', aria: 'Hedged vs unhedged P&L',
+      legend: [{ color: pal().call, label: 'delta-hedged' }, { color: pal().put, label: 'unhedged' }] });
     $('hedge-out').innerHTML =
       '<div class="pill"><b>Hedged P&L = $' + d.hedged[d.hedged.length-1].toFixed(2) + '</b>per option (discrete hedging error included)</div>' +
       '<div class="pill"><b>Unhedged = $' + d.unhedged[d.unhedged.length-1].toFixed(2) + '</b></div>' +
@@ -1988,12 +2127,13 @@ function initBound(){
       $('bound-exp').innerHTML = '<div class="note">No early exercise is optimal for these parameters (e.g. a call with q = 0). Try a <b>put</b>, or increase r or q.</div>';
       return;
     }
-    var col = type === 'call' ? '#4ea1ff' : '#ff5d5d';
-    $('bound-exp').innerHTML = lineChartSVG({ series: [{ pts: pts, color: col, width: 2.4 }],
+    var col = type === 'call' ? pal().call : pal().red;
+    renderLineChart($('bound-exp'), { series: [{ pts: pts, color: col, width: 2.4, label: 'exercise boundary' }],
       xLabel: 'time to expiry (days)', yLabel: 'exercise boundary S*(t)',
       xmin: 0, xmax: T*365, ymin: 0.4*K, ymax: 1.6*K,
-      marks: [{ x: 0, y: K, color: '#ffc857', label: 'K at expiry' }],
-      legend: [{ color: col, label: type === 'call' ? 'exercise ABOVE curve' : 'exercise BELOW curve' }] });
+      marks: [{ x: 0, y: K, color: pal().be, label: 'K at expiry' }],
+      legend: [{ color: col, label: type === 'call' ? 'exercise ABOVE curve' : 'exercise BELOW curve' }],
+      aria: 'Early-exercise boundary over time' });
   }
   bindCfg('bound-cfg', draw);
 }
@@ -2026,9 +2166,13 @@ function initFD(){
       var ss = res.Sgrid[i];
       ip.push([ss, type === 'call' ? Math.max(ss-K,0) : Math.max(K-ss,0)]);
     }
-    $('fd-payoff').innerHTML = '<div style="font-size:.7rem;color:var(--dim)">Value vs spot at τ = T (today) — solid: FD, dashed: intrinsic</div>' +
-      lineChartSVG({ series: [{ pts: pts, color: '#4ea1ff', width: 2 }, { pts: ip, color: '#ffc857', width: 1.4, dash: '4 3' }],
-        W: 470, H: 240, M: 38, xLabel: 'spot S', yLabel: 'value' });
+    $('fd-payoff').innerHTML = '<div style="font-size:.7rem;color:var(--dim)">Value vs spot at τ = T (today) — solid: FD, dashed: intrinsic</div>';
+    var fdPayHost = document.createElement('div');
+    $('fd-payoff').appendChild(fdPayHost);
+    renderLineChart(fdPayHost, { series: [
+        { pts: pts, color: pal().call, width: 2, label: 'FD value' },
+        { pts: ip, color: pal().be, width: 1.4, dash: '4 3', label: 'intrinsic' }],
+      W: 470, H: 240, M: 38, xLabel: 'spot S', yLabel: 'value', aria: 'Option value vs spot at today' });
   }
   bindCfg('fd-cfg', draw);
 }
