@@ -60,6 +60,15 @@
   .sec-sub{color:var(--muted);margin:4px 0 20px;max-width:1000px}
   .h-anchor{opacity:0;margin-left:8px;color:var(--dim);text-decoration:none;font-size:.75em;font-weight:400}
   h2:hover .h-anchor,.h-anchor:focus-visible{opacity:1}
+  .layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:30px;align-items:start}
+  .side{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;padding:34px 0 20px}
+  .side-toc a{display:block;padding:5px 10px;border-left:2px solid var(--line);color:var(--muted);
+     font-size:.79rem;text-decoration:none;border-radius:0 6px 6px 0}
+  .side-toc a:hover{color:var(--text);background:var(--card)}
+  .side-toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600;background:var(--card)}
+  .main{min-width:0}
+  @media (min-width:1100px){.toc{display:none}}
+  @media (max-width:1099px){.layout{display:block}.side{display:none}}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .card h3{margin:0;font-size:1rem}
@@ -212,6 +221,25 @@
       <li><a href="#appendix">Formula reference &amp; sources</a></li>
     </ol>
   </div>
+
+  <div class="layout">
+  <aside class="side">
+    <nav class="side-toc" id="side-toc" aria-label="Chapters">
+      <a href="#primer">1 · Math primer</a>
+      <a href="#bs">2 · Black–Scholes</a>
+      <a href="#greeks">3 · The Greeks</a>
+      <a href="#iv">4 · Implied volatility</a>
+      <a href="#numerics">5 · Numerical methods</a>
+      <a href="#hedging">6 · Delta hedging</a>
+      <a href="#amer-1">7 · American I</a>
+      <a href="#amer-2">8 · American II</a>
+      <a href="#amer-3">9 · American III</a>
+      <a href="#execution">10 · Execution</a>
+      <a href="#catalog">11 · Strategy catalog</a>
+      <a href="#appendix">A · Appendix</a>
+    </nav>
+  </aside>
+  <div class="main">
 
   <!-- ============ CH 1 · PRIMER ============ -->
   <section id="primer">
@@ -1014,6 +1042,8 @@ round-trip (buy now, sell later) ≈ <b>$200</b>   <span class="c">← what "bid
     (Black–Scholes against published values, IV round-trips, tree convergence, parity, Monte Carlo).</p>
     <p><a href="#top">↑ Back to top</a></p>
   </footer>
+  </div><!-- /main -->
+  </div><!-- /layout -->
 </div>
 
 <script>
@@ -2486,8 +2516,24 @@ function initAnchors(){
     h.appendChild(a);
   });
 }
+function initScrollSpy(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#side-toc a'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        links.forEach(function(a){ a.classList.remove('active'); });
+        var a = map[en.target.id]; if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+  Object.keys(map).forEach(function(id){ var s = document.getElementById(id); if (s) obs.observe(s); });
+}
 initTheme();
 initAnchors();
+initScrollSpy();
 initBS();
 initGreeksExp();
 initTheta();
