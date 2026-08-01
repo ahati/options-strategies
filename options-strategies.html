@@ -69,6 +69,13 @@
   .main{min-width:0}
   @media (min-width:1100px){.toc{display:none}}
   @media (max-width:1099px){.layout{display:block}.side{display:none}}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+  .fchip{background:var(--card);border:1px solid var(--line2);color:var(--muted);border-radius:20px;
+     padding:5px 14px;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .fchip:hover{color:var(--text);border-color:var(--accent)}
+  .fchip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .group-h{font-size:1.02rem;margin:26px 0 12px;display:flex;align-items:center;gap:12px;color:var(--text)}
+  .group-h::after{content:"";flex:1;height:1px;background:var(--line)}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .card h3{margin:0;font-size:1rem}
@@ -992,7 +999,20 @@ round-trip (buy now, sell later) ≈ <b>$200</b>   <span class="c">← what "bid
       <span><i style="background:transparent;border-bottom:2px dashed var(--dim);height:2px"></i>strike</span>
       <span><i style="background:var(--amber);height:4px;border-radius:50%;width:4px"></i>breakeven</span>
     </div>
-    <div class="grid" id="cards"></div>
+    <div class="filter-row" id="cat-filter" role="group" aria-label="Filter strategies">
+      <button class="fchip active" data-f="all">All</button>
+      <button class="fchip" data-f="bull">Bullish</button>
+      <button class="fchip" data-f="bear">Bearish</button>
+      <button class="fchip" data-f="neutral">Neutral</button>
+      <button class="fchip" data-f="vol">Volatility</button>
+      <button class="fchip" data-f="arb">Arbitrage</button>
+    </div>
+    <div id="cards">
+      <div class="cat-group" data-g="dir"><h3 class="group-h">Directional</h3><div class="grid" id="g-dir"></div></div>
+      <div class="cat-group" data-g="inc"><h3 class="group-h">Income &amp; hedging</h3><div class="grid" id="g-inc"></div></div>
+      <div class="cat-group" data-g="vol"><h3 class="group-h">Volatility</h3><div class="grid" id="g-vol"></div></div>
+      <div class="cat-group" data-g="arb"><h3 class="group-h">Arbitrage</h3><div class="grid" id="g-arb"></div></div>
+    </div>
   </section>
 
   <!-- ============ APPENDIX ============ -->
@@ -2339,12 +2359,22 @@ var STRATEGIES = [
 ];
 
 var cardState = {};
+var STRAT_GROUP = {
+  'long-call':'dir','short-call':'dir','long-put':'dir','short-put':'dir','bull-call-spread':'dir','bear-put-spread':'dir',
+  'covered-call':'inc','protective-put':'inc','collar':'inc','calendar':'inc',
+  'long-straddle':'vol','short-straddle':'vol','long-strangle':'vol','short-strangle':'vol',
+  'iron-condor':'vol','iron-butterfly':'vol','call-butterfly':'vol','backspread':'vol',
+  'box':'arb','conversion':'arb'
+};
+var CHIP_ICONS = { bull: '▲ ', bear: '▼ ', neutral: '■ ', vol: '◆ ' };
 function buildStrategyCard(st){
+  var grp = st.group || STRAT_GROUP[st.id] || 'dir';
   if (st.custom){
     var cc = document.createElement('div'); cc.className = 'card';
-    cc.innerHTML = '<span class="chip neutral">' + st.view + '</span><h3>' + st.name + '</h3><p class="tagline">' + st.profile + '</p>' +
+    cc.setAttribute('data-view', st.view);
+    cc.innerHTML = '<span class="chip neutral">■ ' + st.view + '</span><h3>' + st.name + '</h3><p class="tagline">' + st.profile + '</p>' +
       '<div class="chart">' + st.customSvg + '</div><div class="meta"><div><b>Risk</b>' + st.profile + '</div></div><p class="desc">' + st.desc + '</p>';
-    $('cards').appendChild(cc);
+    $('g-' + grp).appendChild(cc);
     return;
   }
   var stt = { mode:'bs', T:45, r:5, q:0, iv:25, spot:100, legs: JSON.parse(JSON.stringify(st.legs)) };
@@ -2367,7 +2397,8 @@ function buildStrategyCard(st){
     }
   });
   var card = document.createElement('div'); card.className = 'card';
-  card.innerHTML = '<span class="chip ' + chipCls + '">' + st.view + '</span><h3>' + st.name + '</h3><p class="tagline">' + st.profile + '</p>' +
+  card.setAttribute('data-view', st.view);
+  card.innerHTML = '<span class="chip ' + chipCls + '">' + (CHIP_ICONS[chipCls] || '') + st.view + '</span><h3>' + st.name + '</h3><p class="tagline">' + st.profile + '</p>' +
     '<div class="chart" id="chart-' + st.id + '"></div>' +
     '<div class="meta" id="meta-' + st.id + '"></div>' +
     '<div class="greek-row" id="greek-' + st.id + '"></div>' +
@@ -2377,7 +2408,7 @@ function buildStrategyCard(st){
     '<input type="number" id="sn-' + st.id + '" value="100" step="0.5" style="width:82px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:7px;padding:4px 7px;font-size:.82rem">' +
     '<span class="out" id="out-' + st.id + '"></span></div>' +
     '<p class="desc">' + st.desc + '</p>';
-  $('cards').appendChild(card);
+  $('g-' + grp).appendChild(card);
   var cfgEl = card.querySelector('details.cfg');
   cfgEl.addEventListener('input', function(){ stratRedraw(st); });
   cfgEl.addEventListener('change', function(){ stratRedraw(st); });
@@ -2531,6 +2562,22 @@ function initScrollSpy(){
   }, { rootMargin: '-15% 0px -75% 0px' });
   Object.keys(map).forEach(function(id){ var s = document.getElementById(id); if (s) obs.observe(s); });
 }
+function initCatalogFilter(){
+  var row = $('cat-filter'); if (!row) return;
+  row.addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    row.querySelectorAll('button').forEach(function(x){ x.classList.toggle('active', x === b); });
+    var f = b.getAttribute('data-f');
+    document.querySelectorAll('#cards .card').forEach(function(c){
+      var v = (c.getAttribute('data-view') || '').toLowerCase();
+      c.style.display = (f === 'all' || v.indexOf(f) >= 0) ? '' : 'none';
+    });
+    document.querySelectorAll('.cat-group').forEach(function(g){
+      var any = Array.prototype.some.call(g.querySelectorAll('.card'), function(c){ return c.style.display !== 'none'; });
+      g.style.display = any ? '' : 'none';
+    });
+  });
+}
 initTheme();
 initAnchors();
 initScrollSpy();
@@ -2544,6 +2591,7 @@ initHedge();
 initBin();
 initBound();
 initFD();
+initCatalogFilter();
 STRATEGIES.forEach(buildStrategyCard);
 </script>
 </body>
