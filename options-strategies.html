@@ -6,24 +6,47 @@
 <title>Options Trading — The Complete Math &amp; Strategy Guide</title>
 <style>
   :root{
-    --bg:#0d1117; --bg2:#0a0e14; --card:#151c28; --card2:#10151f;
-    --line:#263144; --line2:#33405a;
-    --text:#e6ebf5; --muted:#93a0b8; --dim:#6b7a94;
-    --accent:#4ea1ff; --accent2:#7cc0ff;
-    --green:#2ecc71; --red:#ff5d5d; --amber:#ffc857; --violet:#b48cff; --cyan:#3ddbd9;
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  :root, :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0d0d0d; --bg2:#111110; --card:#1a1a19; --card2:#232322;
+    --line:#2c2c2a; --line2:#383835;
+    --text:#ffffff; --muted:#c3c2b7; --dim:#898781;
+    --accent:#3987e5; --accent2:#86b6ef; --put:#199e70; --put2:#1baf7a;
+    --be:#c98500; --violet:#9085e9; --red:#e66767; --green:#0ca30c; --crit:#d03b3b;
+    --seq0:#0d366b; --seq1:#184f95; --seq2:#256abf; --seq3:#3987e5;
+    --border:rgba(255,255,255,.10);
+    --amber:var(--be); --cyan:#3ddbd9; --profit:rgba(12,163,12,.18); --loss:rgba(230,103,103,.16);
+  }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#f9f9f7; --bg2:#f3f2ee; --card:#fcfcfb; --card2:#f3f2ee;
+    --line:#e1e0d9; --line2:#c3c2b7;
+    --text:#0b0b0b; --muted:#52514e; --dim:#898781;
+    --accent:#2a78d6; --accent2:#1c5cab; --put:#1baf7a; --put2:#199e70;
+    --be:#eda100; --violet:#4a3aa7; --red:#e34948; --green:#0ca30c; --crit:#d03b3b;
+    --seq0:#cde2fb; --seq1:#6da7ec; --seq2:#256abf; --seq3:#104281;
+    --border:rgba(11,11,11,.10);
+    --amber:var(--be); --cyan:#0e7c7b; --profit:rgba(12,163,12,.16); --loss:rgba(227,73,72,.14);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);line-height:1.6}
   .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
-  header{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
   .brand{font-weight:800;font-size:1.02rem;letter-spacing:.3px}
   .brand span{color:var(--accent)}
   nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
   nav a{color:var(--muted);text-decoration:none;font-size:.78rem;padding:5px 8px;border-radius:7px}
   nav a:hover{color:var(--text);background:var(--card)}
+  .icon-btn{background:var(--card);border:1px solid var(--line2);border-radius:9px;color:var(--text);
+     font-size:.9rem;padding:4px 10px;cursor:pointer;line-height:1.2}
+  .icon-btn:hover{border-color:var(--accent)}
   h1{font-size:clamp(1.5rem,3.2vw,2.4rem);margin:30px 0 8px;letter-spacing:-.5px}
   h1 .hl{background:linear-gradient(90deg,var(--accent),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{color:var(--muted);max-width:1000px;margin:0 0 6px}
@@ -39,10 +62,10 @@
   .card h3{margin:0;font-size:1rem}
   .card .tagline{color:var(--muted);font-size:.85rem;margin:0}
   .chip{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;align-self:flex-start}
-  .chip.bull{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.4)}
-  .chip.bear{background:rgba(255,93,93,.15);color:var(--red);border:1px solid rgba(255,93,93,.4)}
-  .chip.neutral{background:rgba(255,200,87,.15);color:var(--amber);border:1px solid rgba(255,200,87,.4)}
-  .chip.vol{background:rgba(180,140,255,.15);color:var(--violet);border:1px solid rgba(180,140,255,.4)}
+  .chip.bull{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
+  .chip.bear{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+  .chip.neutral{background:color-mix(in srgb,var(--be) 15%,transparent);color:var(--be);border:1px solid color-mix(in srgb,var(--be) 40%,transparent)}
+  .chip.vol{background:color-mix(in srgb,var(--violet) 15%,transparent);color:var(--violet);border:1px solid color-mix(in srgb,var(--violet) 40%,transparent)}
   .chart{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px}
   .chart svg{width:100%;height:auto;display:block}
   .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:.8rem;color:var(--muted)}
@@ -89,13 +112,13 @@
   .outbox{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
   .outbox .pill{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;font-size:.82rem;color:var(--muted)}
   .outbox .pill b{display:block;color:var(--text);font-size:1.02rem;font-variant-numeric:tabular-nums}
-  .note{background:rgba(78,161,255,.08);border:1px solid rgba(78,161,255,.35);border-radius:10px;padding:12px 14px;font-size:.85rem}
-  .warn{background:rgba(255,200,87,.07);border:1px solid rgba(255,200,87,.3);border-radius:10px;padding:12px 14px;font-size:.85rem}
+  .note{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:10px;padding:12px 14px;font-size:.85rem}
+  .warn{background:color-mix(in srgb,var(--be) 7%,transparent);border:1px solid color-mix(in srgb,var(--be) 30%,transparent);border-radius:10px;padding:12px 14px;font-size:.85rem}
   /* enrichment callouts */
-  .why{background:rgba(180,140,255,.07);border:1px solid rgba(180,140,255,.3);border-left:3px solid var(--violet);border-radius:10px;padding:10px 14px;font-size:.85rem;margin:8px 0}
+  .why{background:color-mix(in srgb,var(--violet) 7%,transparent);border:1px solid color-mix(in srgb,var(--violet) 30%,transparent);border-left:3px solid var(--violet);border-radius:10px;padding:10px 14px;font-size:.85rem;margin:8px 0}
   .why::before{content:"why · ";color:var(--violet);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:.72rem}
   .why em{color:var(--violet);font-style:normal;font-weight:600}
-  .tryit{background:rgba(46,204,113,.07);border:1px solid rgba(46,204,113,.3);border-left:3px solid var(--green);border-radius:10px;padding:10px 14px;font-size:.85rem;margin:8px 0}
+  .tryit{background:color-mix(in srgb,var(--put) 7%,transparent);border:1px solid color-mix(in srgb,var(--put) 30%,transparent);border-left:3px solid var(--put);border-radius:10px;padding:10px 14px;font-size:.85rem;margin:8px 0}
   .tryit::before{content:"try it · ";color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:.72rem}
   .calc{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--muted);line-height:1.85;overflow-x:auto;margin:8px 0;white-space:pre}
   .calc b{color:var(--accent2);font-weight:600}
@@ -131,6 +154,7 @@
 <header>
   <div class="wrap topbar">
     <div class="brand">Options<span>Math</span></div>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle light/dark theme" aria-pressed="false">☀</button>
     <nav>
       <a href="#primer">Primer</a>
       <a href="#bs">Black–Scholes</a>
@@ -878,13 +902,13 @@ early-exercise premium  ≥ 50.00 − 45.13 = <b>$4.87</b>
         <h3>10.1 · Options market making</h3>
         <p class="tagline">Automated two-sided quoting around fair value.</p>
         <svg class="alg-svg" viewBox="0 0 360 170" role="img" aria-label="Bid ask spread around mid price">
-          <line x1="50" y1="85" x2="320" y2="85" stroke="#4ea1ff" stroke-width="1.6"/>
-          <line x1="70" y1="55" x2="300" y2="55" stroke="#2ecc71" stroke-width="1.6"/>
-          <line x1="70" y1="115" x2="300" y2="115" stroke="#ff5d5d" stroke-width="1.6"/>
-          <path d="M 300 55 l -8 -4 l 2 8 z" fill="#2ecc71"/><path d="M 300 115 l -8 4 l 2 -8 z" fill="#ff5d5d"/>
+          <line x1="50" y1="85" x2="320" y2="85" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <line x1="70" y1="55" x2="300" y2="55" style="stroke:var(--put)" stroke-width="1.6"/>
+          <line x1="70" y1="115" x2="300" y2="115" style="stroke:var(--red)" stroke-width="1.6"/>
+          <path d="M 300 55 l -8 -4 l 2 8 z" style="fill:var(--put)"/><path d="M 300 115 l -8 4 l 2 -8 z" style="fill:var(--red)"/>
           <text x="305" y="52" class="lbl">ask</text><text x="305" y="112" class="lbl">bid</text>
           <text x="290" y="88" class="lbl">mid</text>
-          <path d="M 200 62 v 46" stroke="#33405a" stroke-dasharray="3 3"/>
+          <path d="M 200 62 v 46" style="stroke:var(--line2)" stroke-dasharray="3 3"/>
           <text x="150" y="30" class="lbl">spread = compensation for inventory risk</text>
         </svg>
         <p class="desc">Quotes are built as mid (from the pricing engine) ± half-spread; the spread widens with volatility and
@@ -900,10 +924,10 @@ round-trip (buy now, sell later) ≈ <b>$200</b>   <span class="c">← what "bid
         <h3>10.2 · Slicing algos: TWAP / VWAP / IS</h3>
         <p class="tagline">Break large orders into small pieces to hide intent.</p>
         <svg class="alg-svg" viewBox="0 0 360 170" role="img" aria-label="TWAP execution against price path">
-          <path d="M 30 40 C 100 80 150 30 200 90 C 250 130 290 90 330 120" fill="none" stroke="#33405a" stroke-width="2"/>
-          <line x1="30" y1="40" x2="330" y2="120" stroke="#4ea1ff" stroke-width="2" stroke-dasharray="6 4"/>
-          <circle cx="30" cy="40" r="3" fill="#4ea1ff"/><circle cx="105" cy="63" r="3" fill="#4ea1ff"/>
-          <circle cx="180" cy="86" r="3" fill="#4ea1ff"/><circle cx="255" cy="109" r="3" fill="#4ea1ff"/><circle cx="330" cy="132" r="3" fill="#4ea1ff"/>
+          <path d="M 30 40 C 100 80 150 30 200 90 C 250 130 290 90 330 120" fill="none" style="stroke:var(--line2)" stroke-width="2"/>
+          <line x1="30" y1="40" x2="330" y2="120" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="30" cy="40" r="3" style="fill:var(--accent)"/><circle cx="105" cy="63" r="3" style="fill:var(--accent)"/>
+          <circle cx="180" cy="86" r="3" style="fill:var(--accent)"/><circle cx="255" cy="109" r="3" style="fill:var(--accent)"/><circle cx="330" cy="132" r="3" style="fill:var(--accent)"/>
           <text x="140" y="28" class="lbl">market price</text>
           <text x="230" y="140" class="lbl">TWAP target line</text>
         </svg>
@@ -922,8 +946,8 @@ round-trip (buy now, sell later) ≈ <b>$200</b>   <span class="c">← what "bid
     current spot with your IV, T, r and q). The position Greeks (Δ, Γ, Θ/day, ν/vol-pt) are computed live from the Black–Scholes
     model. Payoff diagrams show P&amp;L per share at expiration, excluding commissions.</p>
     <div class="legend">
-      <span><i style="background:rgba(46,204,113,.35)"></i>profit</span>
-      <span><i style="background:rgba(255,93,93,.35)"></i>loss</span>
+      <span><i style="background:var(--profit)"></i>profit</span>
+      <span><i style="background:var(--loss)"></i>loss</span>
       <span><i style="background:var(--accent);height:3px;vertical-align:middle"></i>payoff</span>
       <span><i style="background:transparent;border-bottom:2px dashed var(--dim);height:2px"></i>strike</span>
       <span><i style="background:var(--amber);height:4px;border-radius:50%;width:4px"></i>breakeven</span>
@@ -1337,6 +1361,59 @@ function netCashflow(legs){
 /* ============================================================
    UI layer — configurable explorers + strategy catalog
    ============================================================ */
+/* ---------- theme + chart palette ---------- */
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function pal(){
+  return {
+    call: cssVar('--accent'), accent2: cssVar('--accent2'), put: cssVar('--put'),
+    be: cssVar('--be'), violet: cssVar('--violet'), red: cssVar('--red'),
+    green: cssVar('--green'), crit: cssVar('--crit'),
+    text: cssVar('--text'), muted: cssVar('--muted'), dim: cssVar('--dim'),
+    grid: cssVar('--line'), axis: cssVar('--line2'), surface: cssVar('--card2'),
+    seq: [cssVar('--seq0'), cssVar('--seq1'), cssVar('--seq2'), cssVar('--seq3')]
+  };
+}
+function hexToRgb(h){
+  h = h.replace('#','');
+  if (h.length === 3) h = h.split('').map(function(c){ return c+c; }).join('');
+  var n = parseInt(h, 16);
+  return [(n>>16)&255, (n>>8)&255, n&255];
+}
+function hexA(hex, a){ var c = hexToRgb(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+function mixHex(a, b, f){
+  var pa = hexToRgb(a), pb = hexToRgb(b);
+  return 'rgb(' + Math.round(pa[0]+(pb[0]-pa[0])*f) + ',' + Math.round(pa[1]+(pb[1]-pa[1])*f) + ',' + Math.round(pa[2]+(pb[2]-pa[2])*f) + ')';
+}
+function seqColor(t){
+  var p = pal().seq;
+  t = Math.min(1, Math.max(0, t));
+  var x = t * (p.length - 1), i = Math.min(p.length - 2, Math.floor(x)), f = x - i;
+  return mixHex(p[i], p[i+1], f);
+}
+function initTheme(){
+  var root = document.documentElement, btn = $('theme-toggle'), cur = 'dark';
+  try {
+    cur = localStorage.getItem('om-theme') ||
+      (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  } catch(e){}
+  function apply(t){
+    cur = t;
+    root.setAttribute('data-theme', t);
+    if (btn){
+      btn.textContent = t === 'dark' ? '☀' : '🌙';
+      btn.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+    }
+    try { localStorage.setItem('om-theme', t); } catch(e){}
+  }
+  apply(cur);
+  if (btn) btn.addEventListener('click', function(){
+    apply(cur === 'dark' ? 'light' : 'dark');
+    document.querySelectorAll('[id$="-cfg"]').forEach(function(c){
+      c.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    STRATEGIES.forEach(stratRedraw);
+  });
+}
 function $(id){ return document.getElementById(id); }
 function v(id){ var e = $(id); return e ? parseFloat(e.value) : NaN; }
 function numRow(id, label, val, step, min, max){
@@ -1473,6 +1550,7 @@ function payoffSVG(curve, legs){
 
 /* ---------- binomial tree drawing ---------- */
 function treeSVG(bt){
+  var P = pal();
   var W = 540, H = 330, M = 46;
   var nSteps = bt.spots.length - 1;
   var lnu = Math.log(bt.u), lmin = -nSteps * lnu, lmax = nSteps * lnu;
@@ -1480,29 +1558,29 @@ function treeSVG(bt){
   var X = function(st){ return M + st / nSteps * (W - 2*M); };
   var Y = function(l){ return (H - M - 10) - (l - lmin)/(lmax - lmin) * (H - 2*M - 20); };
   var showTxt = nSteps <= 18;
-  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Binomial tree; red nodes mark optimal early exercise">';
   for (var st = 0; st < nSteps; st++){
     for (var i = 0; i <= st; i++){
       var y0 = Y((2*i - st) * lnu);
       var y1 = Y((2*i - (st+1)) * lnu), y2 = Y((2*(i+1) - (st+1)) * lnu);
-      s += '<line x1="' + X(st).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + X(st+1).toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="#2a3550"/>';
-      s += '<line x1="' + X(st).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + X(st+1).toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#2a3550"/>';
+      s += '<line x1="' + X(st).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + X(st+1).toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="' + P.axis + '"/>';
+      s += '<line x1="' + X(st).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + X(st+1).toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + P.axis + '"/>';
     }
   }
   for (var st2 = 0; st2 <= nSteps; st2++){
     for (var i2 = 0; i2 <= st2; i2++){
       var l = (2*i2 - st2) * lnu;
       var ex = bt.exFlag && bt.exFlag[st2] && bt.exFlag[st2][i2];
-      s += '<circle cx="' + X(st2).toFixed(1) + '" cy="' + Y(l).toFixed(1) + '" r="4.2" fill="' + (ex ? '#ff5d5d' : '#4ea1ff') + '"/>';
+      s += '<circle cx="' + X(st2).toFixed(1) + '" cy="' + Y(l).toFixed(1) + '" r="4.2" fill="' + (ex ? P.red : P.call) + '"/>';
       if (showTxt){
-        s += '<text x="' + X(st2).toFixed(1) + '" y="' + (Y(l) + (ex ? 15 : -7)).toFixed(1) + '" fill="#93a0b8" font-size="8" text-anchor="middle">' + bt.vals[st2][i2].toFixed(2) + '</text>';
+        s += '<text x="' + X(st2).toFixed(1) + '" y="' + (Y(l) + (ex ? 15 : -7)).toFixed(1) + '" fill="' + P.muted + '" font-size="8" text-anchor="middle">' + bt.vals[st2][i2].toFixed(2) + '</text>';
       }
     }
   }
-  s += '<circle cx="' + (M+12) + '" cy="' + (M+10) + '" r="4.2" fill="#ff5d5d"/>';
-  s += '<text x="' + (M+22) + '" y="' + (M+14) + '" fill="#93a0b8" font-size="9">early exercise optimal</text>';
-  s += '<circle cx="' + (M+180) + '" cy="' + (M+10) + '" r="4.2" fill="#4ea1ff"/>';
-  s += '<text x="' + (M+190) + '" y="' + (M+14) + '" fill="#93a0b8" font-size="9">hold (continuation value)</text>';
+  s += '<circle cx="' + (M+12) + '" cy="' + (M+10) + '" r="4.2" fill="' + P.red + '"/>';
+  s += '<text x="' + (M+22) + '" y="' + (M+14) + '" fill="' + P.muted + '" font-size="9">early exercise optimal</text>';
+  s += '<circle cx="' + (M+180) + '" cy="' + (M+10) + '" r="4.2" fill="' + P.call + '"/>';
+  s += '<text x="' + (M+190) + '" y="' + (M+14) + '" fill="' + P.muted + '" font-size="9">hold (continuation value)</text>';
   s += '</svg>';
   return s;
 }
@@ -2152,6 +2230,7 @@ function stratRedraw(st){
 }
 
 /* ---------- boot ---------- */
+initTheme();
 initBS();
 initGreeksExp();
 initTheta();
