@@ -97,6 +97,7 @@
     .card{break-inside:avoid}
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  .grid > .card:has(.calc){grid-column:1/-1}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .card h3{margin:0;font-size:1rem}
   .card .tagline{color:var(--muted);font-size:.85rem;margin:0}
