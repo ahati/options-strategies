@@ -2374,6 +2374,13 @@ function fmtPL(v){
   if (v === -Infinity) return '−∞ (unbounded)';
   return (v < 0 ? '−$' + (-v).toFixed(2) : '$' + v.toFixed(2));
 }
+function netTxtSummary(legs, curve){
+  var bes = breakevens(curve.pts);
+  var ext = positionExtremes(legs);
+  return 'Payoff diagram. Spot range $' + fmtN(curve.x0) + ' to $' + fmtN(curve.x1) +
+    '. Breakevens: ' + (bes.length ? bes.map(function(b){ return '$' + b.toFixed(2); }).join(', ') : 'none') +
+    '. Max profit ' + fmtPL(ext.maxProfit) + ', max loss ' + fmtPL(ext.maxLoss) + '.';
+}
 function stratRedraw(st){
   var stt = cardState[st.id];  stt.T = Math.max(1, v('g-' + st.id + '-T') || 45) / 365;
   stt.r = (v('g-' + st.id + '-r') || 5) / 100;
@@ -2405,6 +2412,10 @@ function stratRedraw(st){
   var curve = curveData(legs);
   var chart = $('chart-' + st.id);
   chart.innerHTML = payoffSVG(curve, legs);
+  var sr = document.createElement('div');
+  sr.className = 'sr-only';
+  sr.textContent = netTxtSummary(legs, curve);
+  chart.appendChild(sr);
   var sl = $('sl-' + st.id), sn = $('sn-' + st.id);
   if (sl){
     sl.min = curve.x0.toFixed(2); sl.max = curve.x1.toFixed(2);
