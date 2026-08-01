@@ -141,6 +141,7 @@
       <a href="#amer-1">American I</a>
       <a href="#amer-2">American II</a>
       <a href="#amer-3">American III</a>
+      <a href="#execution">Execution</a>
       <a href="#catalog">Catalog</a>
       <a href="#appendix">Appendix</a>
     </nav>
@@ -154,7 +155,7 @@
   your browser — the mathematical core is unit-tested pure JavaScript.</p>
   <div class="kpis">
     <div class="kpi"><b>10</b>interactive explorers</div>
-    <div class="kpi"><b>20</b>strategy payoff charts, all configurable</div>
+    <div class="kpi"><b>20</b><span>payoff diagrams — 19 configurable + 1 illustrative</span></div>
     <div class="kpi"><b>3</b>American-options chapters</div>
   </div>
 
@@ -171,7 +172,7 @@
       <li><a href="#amer-2">American options II — binomial trees with early exercise</a></li>
       <li><a href="#amer-3">American options III — PDE/finite differences &amp; practical variations</a></li>
       <li><a href="#execution">Execution &amp; market structure</a></li>
-      <li><a href="#catalog">Strategy catalog — 20 configurable payoff diagrams</a></li>
+      <li><a href="#catalog">Strategy catalog — 20 payoff diagrams (19 configurable)</a></li>
       <li><a href="#appendix">Formula reference &amp; sources</a></li>
     </ol>
   </div>
@@ -845,7 +846,7 @@ early-exercise premium  ≥ 50.00 − 45.13 = <b>$4.87</b>
           <li><b>Approximations</b> for American prices when a tree is too slow: Barone-Adesi–Whaley (quadratic), Bjerksund–Stensland,
           and trinomial trees (faster convergence than CRR).</li>
           <li><b>Ex-dividend behavior:</b> for calls, exercise just before the ex-date if the dividend exceeds the remaining time
-          value; put-call parity then fails in the usual direction.</li>
+          value; put–call parity then needs the early-exercise adjustment (the American bounds of Ch 7.4).</li>
           <li><b>Early exercise and interest rates:</b> higher r makes the put boundary rise (exercise earlier) and removes call
           boundaries (q=0).</li>
         </ul>
@@ -916,7 +917,7 @@ round-trip (buy now, sell later) ≈ <b>$200</b>   <span class="c">← what "bid
   <section id="catalog">
     <p class="chap">Chapter 11</p>
     <h2>Strategy catalog — 20 configurable payoff diagrams</h2>
-    <p class="sec-sub">Every strategy below has a <strong>full control panel</strong>: edit each leg's strike (and premium), then
+    <p class="sec-sub">Every strategy except the illustrative calendar has a <strong>full control panel</strong>: edit each leg's strike (and premium), then
     choose how premiums are set — <b>Manual</b> (type any premium) or <b>BS from IV</b> (premiums are priced by Black–Scholes at the
     current spot with your IV, T, r and q). The position Greeks (Δ, Γ, Θ/day, ν/vol-pt) are computed live from the Black–Scholes
     model. Payoff diagrams show P&amp;L per share at expiration, excluding commissions.</p>
@@ -1885,7 +1886,7 @@ function initFD(){
       '<div class="pill"><b>BS European = $' + bsE.toFixed(4) + '</b>' +
       (am ? ' · early-exercise premium = $' + (res.american - res.european).toFixed(4) : '') + '</div>';
     $('fd-exp').innerHTML = fdHeatSVG(res, S);
-    $('fd-out2').innerHTML = '<div class="note">Heatmap: option value on the (S, τ) grid (blue low → red high). White curve = the exercise boundary where V touches intrinsic. The dashed vertical line is your chosen S. 200-point log-spot grid, explicit scheme, stability enforced by automatic time-step selection.</div>';
+    $('fd-out2').innerHTML = '<div class="note">Heatmap: option value on the (S, τ) grid (pale = low → deep blue = high). The light curve = the exercise boundary where V touches intrinsic. The dashed vertical line is your chosen S. 200-point log-spot grid, explicit scheme, stability enforced by automatic time-step selection.</div>';
     var pts = [], ip = [];
     for (var i = 0; i < res.Sgrid.length; i += 4){
       pts.push([res.Sgrid[i], res.V[i]]);
