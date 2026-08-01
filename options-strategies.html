@@ -1435,9 +1435,8 @@ function bindCfg(cfgId, fn){
   fn();
 }
 
-/* ---------- generic line chart ---------- */
-function lineChartSVG(o){
-  var W = o.W || 470, H = o.H || 300, M = o.M || 44;
+/* ---------- tick math + shared ranges ---------- */
+function chartRanges(o){
   var x0 = o.xmin, x1 = o.xmax, y0 = o.ymin, y1 = o.ymax;
   if (x0 == null || x1 == null){
     x0 = 1e18; x1 = -1e18;
@@ -1452,97 +1451,153 @@ function lineChartSVG(o){
     var py = (y1 - y0) * 0.08; y0 -= py; y1 += py;
   }
   if (o.hline != null){ if (y0 > o.hline) y0 = o.hline; if (y1 < o.hline) y1 = o.hline; }
+  return { x0: x0, x1: x1, y0: y0, y1: y1 };
+}
+function niceTicks(v0, v1, count){
+  count = count || 4;
+  if (!(isFinite(v0) && isFinite(v1)) || v1 <= v0) return { ticks: [], step: 1 };
+  var raw = (v1 - v0) / count;
+  var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  var steps = [1, 2, 2.5, 5, 10], step = 10 * mag;
+  for (var i = 0; i < steps.length; i++){ if (steps[i] * mag >= raw * 0.999){ step = steps[i] * mag; break; } }
+  var out = [];
+  for (var t = Math.ceil(v0 / step - 1e-9) * step; t <= v1 + 1e-9; t += step) out.push(t);
+  return { ticks: out, step: step };
+}
+function fmtTick(t, step){
+  // decimals = number of decimals in the step value itself (2.5 -> 1, 0.25 -> 2, 5 -> 0)
+  var d = 0, st = step;
+  while (st % 1 !== 0 && d < 6){ st *= 10; d++; }
+  return t.toFixed(d);
+}
+function fmtN(x){
+  if (!isFinite(x)) return '—';
+  var ax = Math.abs(x);
+  if (ax >= 10000) return x.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (ax >= 100) return x.toFixed(1);
+  if (ax >= 1) return x.toFixed(2);
+  if (ax >= 0.001) return x.toFixed(4);
+  return x.toExponential(1);
+}
+
+/* ---------- generic line chart ---------- */
+function lineChartSVG(o){
+  var P = pal();
+  var W = o.W || 470, H = o.H || 300, M = o.M || 44;
+  var R = chartRanges(o), x0 = R.x0, x1 = R.x1, y0 = R.y0, y1 = R.y1;
   var X = function(x){ return M + (x - x0)/(x1 - x0) * (W - 2*M); };
   var Y = function(y){ return (H - M) - (y - y0)/(y1 - y0) * (H - 2*M); };
-  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
-  for (var g = 0; g <= 4; g++){
-    var gy = y0 + (y1 - y0) * g / 4;
-    s += '<line x1="' + M + '" y1="' + Y(gy).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(gy).toFixed(1) + '" stroke="#1c2433"/>';
-  }
-  for (var gx = 0; gx <= 4; gx++){
-    var gxx = x0 + (x1 - x0) * gx / 4;
-    s += '<line x1="' + X(gxx).toFixed(1) + '" y1="' + M + '" x2="' + X(gxx).toFixed(1) + '" y2="' + (H-M) + '" stroke="#1c2433"/>';
-  }
-  s += '<line x1="' + M + '" y1="' + M + '" x2="' + M + '" y2="' + (H-M) + '" stroke="#33405a"/>';
-  s += '<line x1="' + M + '" y1="' + (H-M) + '" x2="' + (W-M) + '" y2="' + (H-M) + '" stroke="#33405a"/>';
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (o.aria || 'Line chart') + '">';
+  var yt = niceTicks(y0, y1, 4), xt = niceTicks(x0, x1, 4);
+  yt.ticks.forEach(function(t){
+    s += '<line x1="' + M + '" y1="' + Y(t).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(t).toFixed(1) + '" stroke="' + P.grid + '"/>';
+  });
+  xt.ticks.forEach(function(t){
+    s += '<line x1="' + X(t).toFixed(1) + '" y1="' + M + '" x2="' + X(t).toFixed(1) + '" y2="' + (H-M) + '" stroke="' + P.grid + '"/>';
+  });
+  s += '<line x1="' + M + '" y1="' + M + '" x2="' + M + '" y2="' + (H-M) + '" stroke="' + P.axis + '"/>';
+  s += '<line x1="' + M + '" y1="' + (H-M) + '" x2="' + (W-M) + '" y2="' + (H-M) + '" stroke="' + P.axis + '"/>';
+  yt.ticks.forEach(function(t){
+    s += '<text x="' + (M-6) + '" y="' + (Y(t)+3).toFixed(1) + '" fill="' + P.dim + '" font-size="9" text-anchor="end">' + fmtTick(t, yt.step) + '</text>';
+  });
+  xt.ticks.forEach(function(t){
+    s += '<text x="' + X(t).toFixed(1) + '" y="' + (H-M+13) + '" fill="' + P.dim + '" font-size="9" text-anchor="middle">' + fmtTick(t, xt.step) + '</text>';
+  });
   if (o.hline != null){
-    s += '<line x1="' + M + '" y1="' + Y(o.hline).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(o.hline).toFixed(1) + '" stroke="#55607a" stroke-dasharray="3 3"/>';
+    s += '<line x1="' + M + '" y1="' + Y(o.hline).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(o.hline).toFixed(1) + '" stroke="' + P.dim + '" stroke-dasharray="3 3"/>';
   }
   o.series.forEach(function(se){
     if (!se.pts || se.pts.length === 0) return;
     if (se.pts.length === 1){
-      s += '<circle cx="' + X(se.pts[0][0]).toFixed(1) + '" cy="' + Y(se.pts[0][1]).toFixed(1) + '" r="3.5" fill="' + (se.color || '#4ea1ff') + '"/>';
+      s += '<circle cx="' + X(se.pts[0][0]).toFixed(1) + '" cy="' + Y(se.pts[0][1]).toFixed(1) + '" r="3.5" fill="' + (se.color || P.call) + '"/>';
       return;
     }
     var d = 'M ' + X(se.pts[0][0]).toFixed(1) + ' ' + Y(se.pts[0][1]).toFixed(1);
     for (var i = 1; i < se.pts.length; i++) d += ' L ' + X(se.pts[i][0]).toFixed(1) + ' ' + Y(se.pts[i][1]).toFixed(1);
-    s += '<path d="' + d + '" fill="none" stroke="' + (se.color || '#4ea1ff') + '" stroke-width="' + (se.width || 2) + '"' +
+    s += '<path d="' + d + '" fill="none" stroke="' + (se.color || P.call) + '" stroke-width="' + (se.width || 2) + '"' +
          (se.dash ? ' stroke-dasharray="' + se.dash + '"' : '') + ' stroke-linejoin="round"/>';
   });
   (o.vlines || []).forEach(function(vl){
-    s += '<line x1="' + X(vl.x).toFixed(1) + '" y1="' + M + '" x2="' + X(vl.x).toFixed(1) + '" y2="' + (H-M) + '" stroke="' + (vl.color || '#6b7a94') + '" stroke-dasharray="4 3"/>';
-    if (vl.label) s += '<text x="' + X(vl.x).toFixed(1) + '" y="' + (H-M+12) + '" fill="' + (vl.color || '#6b7a94') + '" font-size="9" text-anchor="middle">' + vl.label + '</text>';
+    var lx = X(vl.x), anchor = 'middle';
+    if (lx > W - M - 24) anchor = 'end'; else if (lx < M + 24) anchor = 'start';
+    s += '<line x1="' + lx.toFixed(1) + '" y1="' + M + '" x2="' + lx.toFixed(1) + '" y2="' + (H-M) + '" stroke="' + (vl.color || P.dim) + '" stroke-dasharray="4 3"/>';
+    if (vl.label) s += '<text x="' + lx.toFixed(1) + '" y="' + (M-6) + '" fill="' + (vl.color || P.dim) + '" font-size="9" text-anchor="' + anchor + '">' + vl.label + '</text>';
   });
   (o.marks || []).forEach(function(m){
-    s += '<circle cx="' + X(m.x).toFixed(1) + '" cy="' + Y(m.y).toFixed(1) + '" r="' + (m.r || 4) + '" fill="' + (m.color || '#ffc857') + '" stroke="#0d1117" stroke-width="1.5"/>';
-    if (m.label) s += '<text x="' + X(m.x).toFixed(1) + '" y="' + (Y(m.y)-8) + '" fill="' + (m.color || '#ffc857') + '" font-size="9" text-anchor="middle">' + m.label + '</text>';
+    s += '<circle cx="' + X(m.x).toFixed(1) + '" cy="' + Y(m.y).toFixed(1) + '" r="' + (m.r || 4) + '" fill="' + (m.color || P.be) + '" stroke="' + P.surface + '" stroke-width="1.5"/>';
+    if (m.label) s += '<text x="' + X(m.x).toFixed(1) + '" y="' + (Y(m.y)-8) + '" fill="' + P.muted + '" font-size="9" text-anchor="middle">' + m.label + '</text>';
   });
   if (o.legend){
     var lx = M + 8;
     o.legend.forEach(function(l){
-      s += '<line x1="' + lx + '" y1="' + (M+12) + '" x2="' + (lx+16) + '" y2="' + (M+12) + '" stroke="' + l.color + '" stroke-width="2.5"/>';
-      s += '<text x="' + (lx+20) + '" y="' + (M+16) + '" fill="#93a0b8" font-size="9">' + l.label + '</text>';
+      s += '<line x1="' + lx + '" y1="' + (M+12) + '" x2="' + (lx+16) + '" y2="' + (M+12) + '" stroke="' + l.color + '" stroke-width="2.5"' + (l.dash ? ' stroke-dasharray="' + l.dash + '"' : '') + '/>';
+      s += '<text x="' + (lx+20) + '" y="' + (M+16) + '" fill="' + P.muted + '" font-size="9">' + l.label + '</text>';
       lx += 22 + l.label.length * 5.2;
     });
   }
-  if (o.xLabel) s += '<text x="' + (W/2) + '" y="' + (H-6) + '" fill="#6b7a94" font-size="9" text-anchor="middle">' + o.xLabel + '</text>';
-  if (o.yLabel) s += '<text x="10" y="' + (H/2) + '" fill="#6b7a94" font-size="9" transform="rotate(-90 10 ' + (H/2) + ')">' + o.yLabel + '</text>';
+  if (o.endLabels && o.legend){
+    o.series.forEach(function(se, i){
+      if (!se.pts || se.pts.length < 2) return;
+      var lp = se.pts[se.pts.length - 1], lbl = (o.legend[i] || {}).label || '';
+      s += '<line x1="' + X(lp[0]).toFixed(1) + '" y1="' + Y(lp[1]).toFixed(1) + '" x2="' + (X(lp[0])+6).toFixed(1) + '" y2="' + Y(lp[1]).toFixed(1) + '" stroke="' + (se.color || P.call) + '" stroke-width="2.5"/>';
+      s += '<text x="' + (X(lp[0])+9).toFixed(1) + '" y="' + (Y(lp[1])+3).toFixed(1) + '" fill="' + P.muted + '" font-size="9">' + lbl + '</text>';
+    });
+  }
+  if (o.xLabel) s += '<text x="' + (W/2) + '" y="' + (H-6) + '" fill="' + P.dim + '" font-size="9" text-anchor="middle">' + o.xLabel + '</text>';
+  if (o.yLabel) s += '<text x="10" y="' + (H/2) + '" fill="' + P.dim + '" font-size="9" transform="rotate(-90 10 ' + (H/2) + ')">' + o.yLabel + '</text>';
   s += '</svg>';
   return s;
 }
 
 /* ---------- payoff diagram (strategy cards) ---------- */
 function payoffSVG(curve, legs){
+  var P = pal();
   var W = 470, H = 300, M = 44;
   var x0 = curve.x0, x1 = curve.x1, y0 = curve.y0, y1 = curve.y1;
   var X = function(x){ return M + (x - x0)/(x1 - x0) * (W - 2*M); };
   var Y = function(y){ return (H - M) - (y - y0)/(y1 - y0) * (H - 2*M); };
-  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
-  for (var g = 0; g <= 4; g++){
-    var gy = y0 + (y1 - y0) * g / 4;
-    s += '<line x1="' + M + '" y1="' + Y(gy).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(gy).toFixed(1) + '" stroke="#1c2433"/>';
-  }
-  for (var gx = 0; gx <= 4; gx++){
-    var gxx = x0 + (x1 - x0) * gx / 4;
-    s += '<line x1="' + X(gxx).toFixed(1) + '" y1="' + M + '" x2="' + X(gxx).toFixed(1) + '" y2="' + (H-M) + '" stroke="#1c2433"/>';
-  }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Payoff diagram at expiry">';
+  var yt = niceTicks(y0, y1, 4), xt = niceTicks(x0, x1, 4);
+  yt.ticks.forEach(function(t){
+    s += '<line x1="' + M + '" y1="' + Y(t).toFixed(1) + '" x2="' + (W-M) + '" y2="' + Y(t).toFixed(1) + '" stroke="' + P.grid + '"/>';
+  });
+  xt.ticks.forEach(function(t){
+    s += '<line x1="' + X(t).toFixed(1) + '" y1="' + M + '" x2="' + X(t).toFixed(1) + '" y2="' + (H-M) + '" stroke="' + P.grid + '"/>';
+  });
   var zeroY = Y(0);
   for (var i = 0; i < curve.pts.length - 1; i++){
     var ax = X(curve.pts[i][0]), bx = X(curve.pts[i+1][0]);
     var ay = Y(curve.pts[i][1]), by = Y(curve.pts[i+1][1]);
     var mid = (curve.pts[i][1] + curve.pts[i+1][1]) / 2;
-    var col = mid >= 0 ? 'rgba(46,204,113,.16)' : 'rgba(255,93,93,.16)';
+    var col = mid >= 0 ? hexA(P.green, .16) : hexA(P.red, .16);
     s += '<polygon points="' + ax.toFixed(1) + ',' + zeroY.toFixed(1) + ' ' + bx.toFixed(1) + ',' + zeroY.toFixed(1) + ' ' + bx.toFixed(1) + ',' + by.toFixed(1) + ' ' + ax.toFixed(1) + ',' + ay.toFixed(1) + '" fill="' + col + '"/>';
   }
-  s += '<line x1="' + M + '" y1="' + Y(y0).toFixed(1) + '" x2="' + M + '" y2="' + Y(y1).toFixed(1) + '" stroke="#33405a"/>';
-  s += '<line x1="' + X(x0).toFixed(1) + '" y1="' + (H-M) + '" x2="' + X(x1).toFixed(1) + '" y2="' + (H-M) + '" stroke="#33405a"/>';
-  s += '<line x1="' + M + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W-M) + '" y2="' + zeroY.toFixed(1) + '" stroke="#55607a" stroke-width="1.4"/>';
-  s += '<text x="8" y="' + (zeroY+3).toFixed(1) + '" fill="#6b7a94" font-size="9">0</text>';
+  s += '<line x1="' + M + '" y1="' + Y(y0).toFixed(1) + '" x2="' + M + '" y2="' + Y(y1).toFixed(1) + '" stroke="' + P.axis + '"/>';
+  s += '<line x1="' + X(x0).toFixed(1) + '" y1="' + (H-M) + '" x2="' + X(x1).toFixed(1) + '" y2="' + (H-M) + '" stroke="' + P.axis + '"/>';
+  s += '<line x1="' + M + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W-M) + '" y2="' + zeroY.toFixed(1) + '" stroke="' + P.dim + '" stroke-width="1.4"/>';
+  yt.ticks.forEach(function(t){
+    s += '<text x="' + (M-6) + '" y="' + (Y(t)+3).toFixed(1) + '" fill="' + P.dim + '" font-size="9" text-anchor="end">' + fmtTick(t, yt.step) + '</text>';
+  });
+  xt.ticks.forEach(function(t){
+    s += '<text x="' + X(t).toFixed(1) + '" y="' + (H-M+13) + '" fill="' + P.dim + '" font-size="9" text-anchor="middle">' + fmtTick(t, xt.step) + '</text>';
+  });
+  s += '<text x="' + (M-6) + '" y="' + (zeroY+3).toFixed(1) + '" fill="' + P.dim + '" font-size="9" text-anchor="end">0</text>';
   var d = 'M ' + X(curve.pts[0][0]).toFixed(1) + ' ' + Y(curve.pts[0][1]).toFixed(1);
   for (var p = 1; p < curve.pts.length; p++) d += ' L ' + X(curve.pts[p][0]).toFixed(1) + ' ' + Y(curve.pts[p][1]).toFixed(1);
-  s += '<path d="' + d + '" fill="none" stroke="#4ea1ff" stroke-width="2.4" stroke-linejoin="round"/>';
+  s += '<path d="' + d + '" fill="none" stroke="' + P.call + '" stroke-width="2.4" stroke-linejoin="round"/>';
   var strikes = {};
   for (var l = 0; l < legs.length; l++) if (legs[l].strike != null) strikes[legs[l].strike] = true;
   for (var k in strikes){
-    var kx = X(parseFloat(k));
-    s += '<line x1="' + kx.toFixed(1) + '" y1="' + M + '" x2="' + kx.toFixed(1) + '" y2="' + (H-M) + '" stroke="#6b7a94" stroke-dasharray="4 3" stroke-width="1.2"/>';
-    s += '<text x="' + kx.toFixed(1) + '" y="' + (H-M+12) + '" fill="#6b7a94" font-size="9" text-anchor="middle">K ' + parseFloat(k) + '</text>';
+    var kx = X(parseFloat(k)), anchor = 'middle', lx = kx;
+    if (kx > W - M - 24){ anchor = 'end'; lx = W - M + 4; } else if (kx < M + 24){ anchor = 'start'; lx = M - 4; }
+    s += '<line x1="' + kx.toFixed(1) + '" y1="' + M + '" x2="' + kx.toFixed(1) + '" y2="' + (H-M) + '" stroke="' + P.dim + '" stroke-dasharray="4 3" stroke-width="1.2"/>';
+    s += '<text x="' + lx.toFixed(1) + '" y="' + (M-6) + '" fill="' + P.dim + '" font-size="9" text-anchor="' + anchor + '">K ' + parseFloat(k) + '</text>';
   }
   var bes = breakevens(curve.pts);
   for (var b = 0; b < bes.length; b++){
     var bx0 = X(bes[b]);
-    s += '<circle cx="' + bx0.toFixed(1) + '" cy="' + zeroY.toFixed(1) + '" r="4" fill="#ffc857" stroke="#0d1117" stroke-width="1.5"/>';
-    s += '<text x="' + bx0.toFixed(1) + '" y="' + (zeroY-7) + '" fill="#ffc857" font-size="9" text-anchor="middle">' + bes[b].toFixed(2) + '</text>';
+    s += '<circle cx="' + bx0.toFixed(1) + '" cy="' + zeroY.toFixed(1) + '" r="4" fill="' + P.be + '" stroke="' + P.surface + '" stroke-width="1.5"/>';
+    s += '<text x="' + bx0.toFixed(1) + '" y="' + (zeroY-7) + '" fill="' + P.muted + '" font-size="9" text-anchor="middle">' + bes[b].toFixed(2) + '</text>';
   }
   s += '</svg>';
   return s;

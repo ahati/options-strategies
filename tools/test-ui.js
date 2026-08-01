@@ -13,20 +13,23 @@ eval(fs.readFileSync('/tmp/ui-trim.js', 'utf8'));
 let fails = 0;
 function ok(cond, label){ console.log((cond ? 'PASS' : 'FAIL') + '  ' + label); if (!cond) fails++; }
 
-// ---- Task 5+: tick math (guarded until implemented) ----
-if (typeof niceTicks === 'function') {
-  const t = niceTicks(0, 10, 4);
-  ok(t.ticks.join(',') === '0,2.5,5,7.5,10', 'niceTicks(0,10) -> 2.5 steps');
-  ok(typeof fmtTick === 'function' && fmtTick(2.5, 2.5) === '2.5', 'fmtTick keeps step decimals');
-  ok(typeof fmtN === 'function' && fmtN(12345) === '12,345' && fmtN(3.14159) === '3.14', 'fmtN formats');
-  const svg = lineChartSVG({ series: [{ pts: [[0,0],[5,10],[10,4]], color: '#3987e5' }], aria: 'test chart' });
-  ok(svg.indexOf('role="img"') >= 0 && svg.indexOf('aria-label="test chart"') >= 0, 'lineChartSVG aria');
-  ok((svg.match(/text-anchor="end"/g) || []).length >= 3, 'lineChartSVG emits y tick labels');
-  const legs = [{ type:'call', strike:100, premium:5, qty:1 }];
-  const curve = curveData(legs);
-  const psvg = payoffSVG(curve, legs);
-  ok(psvg.indexOf('role="img"') >= 0, 'payoffSVG aria');
-  ok((psvg.match(/text-anchor="end"/g) || []).length >= 3, 'payoffSVG emits y tick labels');
-}
+// ---- tick math + chart builders ----
+const t = niceTicks(0, 10, 4);
+ok(t.ticks.join(',') === '0,2.5,5,7.5,10', 'niceTicks(0,10) -> 2.5 steps');
+ok(fmtTick(2.5, 2.5) === '2.5', 'fmtTick keeps step decimals (2.5 not 3)');
+ok(fmtTick(5, 1) === '5' && fmtTick(0.25, 0.25) === '0.25', 'fmtTick integer & fractional steps');
+ok(fmtN(12345) === '12,345' && fmtN(3.14159) === '3.14' && fmtN(0.000123) !== '—', 'fmtN formats');
+const svg = lineChartSVG({ series: [{ pts: [[0,0],[5,10],[10,4]], color: '#3987e5' }], aria: 'test chart' });
+ok(svg.indexOf('role="img"') >= 0 && svg.indexOf('aria-label="test chart"') >= 0, 'lineChartSVG aria');
+ok((svg.match(/text-anchor="end"/g) || []).length >= 3, 'lineChartSVG emits y tick labels');
+ok((svg.match(/text-anchor="middle"/g) || []).length >= 3, 'lineChartSVG emits x tick labels');
+const svg2 = lineChartSVG({ series: [{ pts: [[0,0],[10,10]] }], vlines: [{ x: 5, label: 'K' }] });
+ok(/y="3[0-9]"/.test(svg2), 'vline label sits in top margin (no x-tick collision)');
+const legs = [{ type:'call', strike:100, premium:5, qty:1 }];
+const curve = curveData(legs);
+const psvg = payoffSVG(curve, legs);
+ok(psvg.indexOf('role="img"') >= 0, 'payoffSVG aria');
+ok((psvg.match(/text-anchor="end"/g) || []).length >= 3, 'payoffSVG emits y tick labels');
+ok((psvg.match(/text-anchor="middle"/g) || []).length >= 3, 'payoffSVG emits x tick labels');
 console.log(fails === 0 ? 'ALL UI CHECKS PASS' : fails + ' UI FAILURES');
 process.exit(fails ? 1 : 0);
