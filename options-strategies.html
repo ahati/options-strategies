@@ -1759,6 +1759,7 @@ function treeSVG(bt){
 
 /* ---------- finite-difference heatmap ---------- */
 function fdHeatSVG(res, s0){
+  var P = pal();
   var W = 480, H = 330, M = 46;
   var rows = res.heat, Sgrid = res.Sgrid;
   var stepC = Math.ceil((Sgrid.length - 1) / 60);
@@ -1771,22 +1772,31 @@ function fdHeatSVG(res, s0){
   var X = function(s){ return M + (s - Smin)/(Smax - Smin) * (W - 2*M); };
   var Y = function(t){ return M + t / tmax * (H - 2*M); };
   var cellW = (W - 2*M) / nCols, cellH = (H - 2*M) / rows.length;
-  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Option value heatmap with exercise boundary">';
   rows.forEach(function(r, ri){
     r.values.forEach(function(w, ci){
-      var h = (w - mn)/(mx - mn);
-      var hue = 215 - 215 * h;
-      s += '<rect x="' + X(Sgrid[Math.min(ci*stepC, Sgrid.length-1)]).toFixed(1) + '" y="' + Y(r.tau).toFixed(1) + '" width="' + (cellW + 0.6).toFixed(1) + '" height="' + (cellH + 0.6).toFixed(1) + '" fill="hsl(' + hue + ',70%,45%)"/>';
+      s += '<rect x="' + X(Sgrid[Math.min(ci*stepC, Sgrid.length-1)]).toFixed(1) + '" y="' + Y(r.tau).toFixed(1) + '" width="' + (cellW + 0.6).toFixed(1) + '" height="' + (cellH + 0.6).toFixed(1) + '" fill="' + seqColor((w - mn)/(mx - mn)) + '"/>';
     });
   });
+  // colorbar: vertical sequential ramp with min / mid / max labels
+  s += '<defs><linearGradient id="fdgrad" x1="0" y1="1" x2="0" y2="0">' +
+       '<stop offset="0" stop-color="' + P.seq[0] + '"/>' +
+       '<stop offset="0.33" stop-color="' + P.seq[1] + '"/>' +
+       '<stop offset="0.67" stop-color="' + P.seq[2] + '"/>' +
+       '<stop offset="1" stop-color="' + P.seq[3] + '"/></linearGradient></defs>';
+  var cbx = W - M + 16;
+  s += '<rect x="' + cbx + '" y="' + M + '" width="10" height="' + (H - 2*M) + '" rx="2" fill="url(#fdgrad)"/>';
+  s += '<text x="' + (cbx+14) + '" y="' + (M+8) + '" fill="' + P.dim + '" font-size="8">' + fmtN(mx) + '</text>';
+  s += '<text x="' + (cbx+14) + '" y="' + (H/2+3) + '" fill="' + P.dim + '" font-size="8">' + fmtN((mn+mx)/2) + '</text>';
+  s += '<text x="' + (cbx+14) + '" y="' + (H-M) + '" fill="' + P.dim + '" font-size="8">' + fmtN(mn) + '</text>';
   if (res.boundary && res.boundary.length){
     var d = '';
     res.boundary.forEach(function(b, i){ d += (i ? ' L' : 'M') + ' ' + X(b.S).toFixed(1) + ' ' + Y(b.tau).toFixed(1); });
-    s += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="1.8"/>';
+    s += '<path d="' + d + '" fill="none" stroke="' + P.text + '" stroke-width="1.8"/>';
   }
-  s += '<line x1="' + X(s0).toFixed(1) + '" y1="' + M + '" x2="' + X(s0).toFixed(1) + '" y2="' + (H-M) + '" stroke="#0d1117" stroke-dasharray="3 3"/>';
-  s += '<text x="' + (M+8) + '" y="' + (M+14) + '" fill="#e6ebf5" font-size="9">expiry (τ=0) → top</text>';
-  s += '<text x="' + (M+8) + '" y="' + (H-M-6) + '" fill="#e6ebf5" font-size="9">today (τ=T) → bottom · white line = exercise boundary</text>';
+  s += '<line x1="' + X(s0).toFixed(1) + '" y1="' + M + '" x2="' + X(s0).toFixed(1) + '" y2="' + (H-M) + '" stroke="' + P.text + '" stroke-dasharray="3 3"/>';
+  s += '<text x="' + (M+8) + '" y="' + (M+14) + '" fill="' + P.muted + '" font-size="9">expiry (τ=0) → top</text>';
+  s += '<text x="' + (M+8) + '" y="' + (H-M-6) + '" fill="' + P.muted + '" font-size="9">today (τ=T) → bottom · light line = exercise boundary</text>';
   s += '</svg>';
   return s;
 }
