@@ -2411,11 +2411,11 @@ function stratRedraw(st){
   var svg = chart.querySelector('svg');
   var NS = 'http://www.w3.org/2000/svg';
   var dot = document.createElementNS(NS, 'circle');
-  dot.setAttribute('r', '4.5'); dot.setAttribute('fill', '#0d1117');
-  dot.setAttribute('stroke', '#7cc0ff'); dot.setAttribute('stroke-width', '2');
+  dot.setAttribute('r', '4.5'); dot.setAttribute('fill', pal().surface);
+  dot.setAttribute('stroke', pal().accent2); dot.setAttribute('stroke-width', '2');
   svg.appendChild(dot);
   var vline = document.createElementNS(NS, 'line');
-  vline.setAttribute('stroke', '#7cc0ff'); vline.setAttribute('stroke-dasharray', '3 3'); vline.setAttribute('stroke-width', '1');
+  vline.setAttribute('stroke', pal().accent2); vline.setAttribute('stroke-dasharray', '3 3'); vline.setAttribute('stroke-width', '1');
   svg.appendChild(vline);
   var W = 470, H = 300, M = 44;
   var X = function(x){ return M + (x - curve.x0)/(curve.x1 - curve.x0) * (W - 2*M); };
@@ -2424,6 +2424,13 @@ function stratRedraw(st){
   dot.setAttribute('cx', X(spot).toFixed(1)); dot.setAttribute('cy', Y(pay).toFixed(1));
   vline.setAttribute('x1', X(spot).toFixed(1)); vline.setAttribute('y1', (H-M).toFixed(1));
   vline.setAttribute('x2', X(spot).toFixed(1)); vline.setAttribute('y2', M.toFixed(1));
+  attachCrosshair(chart, {
+    series: [{ pts: curve.pts, color: pal().call, label: 'P&L at expiry' }],
+    W: 470, H: 300, M: 44,
+    xmin: curve.x0, xmax: curve.x1, ymin: curve.y0, ymax: curve.y1,
+    fmtX: function(x){ return 'S = $' + fmtN(x); },
+    fmtY: function(y){ return (y < 0 ? '−$' : '$') + fmtN(Math.abs(y)); }
+  });
   var out = $('out-' + st.id);
   if (out) out.textContent = 'S=' + spot.toFixed(1) + ' → P&L ' + (pay < 0 ? '−$' + (-pay).toFixed(2) : '$' + pay.toFixed(2));
 }
