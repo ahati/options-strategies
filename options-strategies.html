@@ -498,18 +498,19 @@ r·(V − S·Δ) = 0.05×(10.45 − 0.637×100) = 0.05×(−53.23) = <b>−2.66<
         <div class="where"><b>σ</b> implied volatility (the unknown we solve for) · <b>V<sub>BS</sub>(σ)</b> Black–Scholes price at vol σ · <b>V<sub>mkt</sub></b> observed market price · <b>ν</b> vega = dV/dσ (slope of price vs vol) · <b>n</b> iteration number</div>
         <div class="fsteps">
           ν(σ) = vega = S·e<sup>−qT</sup>φ(d₁)√T is the derivative of price w.r.t. σ, so Newton's method takes a tangent step to
-          the root. Start from σ₀ = 0.2 and iterate until |V_BS − V_mkt| &lt; 1e-8. The iteration log in the calculator below shows
-          convergence in ~4–6 steps (quadratic convergence: digits double each step).
-          <br><b>Pitfall:</b> deep OTM options have tiny vega → the correction blows up; practical solvers fall back to bisection
-          when |ν| is small. The implementation here brackets σ ∈ (0, 5) and uses bisection, then Newton-refines.
+          the root. The hand example below starts at σ₀ = 0.30 to show the convergence; iterate until |V_BS − V_mkt| &lt; 1e-8
+          (quadratic convergence: correct digits roughly double each step).
+          <br><b>Pitfall:</b> deep OTM options have tiny vega → the correction blows up. The live calculator (4.4) therefore
+          starts Newton from σ₀ = 0.20 and falls back to bisection over σ ∈ (0, 5) whenever |ν| is too small to take a safe step.
         </div>
         <div class="calc"><span class="c">// find the IV of a 1y ATM call trading at $10.45 (S=K=100, r=5%, q=0) — true σ = 20%</span>
 step 0   σ₀ = 0.300   C(σ₀) = <b>14.23</b>   diff = +3.78   ν = 37.94
-step 1   σ₁ = 0.300 − 3.78 / 37.94 = <b>0.2004</b>   C ≈ 10.46   diff = +0.01
-step 2   σ₂ = 0.2005 − 0.01 / 37.5 ≈ <b>0.2000</b>   diff ≈ 0   ✓
+step 1   σ₁ = 0.300 − 3.78 / 37.94 = <b>0.2003</b>   C ≈ 10.46   diff = +0.01
+step 2   σ₂ = 0.2003 − 0.01 / 37.5 ≈ <b>0.2000</b>   diff ≈ 0   ✓
 <span class="c">// each step roughly doubles the correct digits — that is quadratic convergence</span></div>
-        <div class="tryit">In the IV calculator (4.4) set S=100, K=100, T=365d, price=10.45, Call → watch it land on ≈ 20.00% in
-        a handful of iterations, logged step by step.</div>
+        <div class="tryit">In the IV calculator (4.4) set S=100, K=100, T=365d, price=14.23, Call → watch Newton walk from
+        σ₀=20% to ≈30% in several logged steps. Then set price=10.45: it lands on ≈20.00% almost immediately, because the
+        solver starts at σ₀ = 20%.</div>
       </div>
 
       <div class="card">
@@ -621,7 +622,7 @@ mean payoff = 56.03 / 5 = 11.21   →   V̂ = e<sup>−0.05</sup> × 11.21 = <b>
       <div class="card">
         <h3>6.2 · The gamma/theta identity &amp; P&amp;L of a hedged position</h3>
         <div class="f">
-          Θ + ½σ²S²Γ = r(V − ΔS)
+          Θ + ½σ²S²Γ = r(V − ΔS) &nbsp;&nbsp;<span class="dim">(q = 0 — the general form with qS·Δ is in Ch 3)</span>
         </div>
         <div class="where"><b>Θ</b> theta (time decay, $/yr) · <b>Γ</b> gamma (curvature) · <b>σ</b> volatility · <b>S</b> spot · <b>r</b> risk-free rate · <b>V</b> option value · <b>Δ</b> delta · <b>σ<sub>R</sub></b> realized vol · <b>σ<sub>I</sub></b> implied vol · <b>Δt</b> a time step · <b>Σ</b> sum over rebalance dates</div>
         <div class="fsteps">
@@ -699,7 +700,7 @@ P&amp;L ≈ ½·Γ·S²·(σ_R² − σ_I²)·T
 intrinsic (exercise now) = K − S = 100 − 50 = <b>$50.00</b>
 European put (hold→T)   = K·e<sup>−rT</sup>·N(−d₂) − S·N(−d₁) = <b>$45.13</b>
 early-exercise premium  ≥ 50.00 − 45.13 = <b>$4.87</b>
-<span class="c">// $50 today grows to $52.50 at 5% — waiting only hands you $45.13 now, so exercise wins</span></div>
+<span class="c">// $50 today grows to 50·e^0.05 = $52.56 in a year — waiting only hands you $45.13 now, so exercise wins</span></div>
         <div class="tryit">In the binomial explorer (8.3) set Put, American, K=100, S=50, T=365d, σ=20% → the American price
         sits at/above $50 while the European reads $45.13; red nodes mark where exercise is optimal.</div>
       </div>
@@ -711,8 +712,11 @@ early-exercise premium  ≥ 50.00 − 45.13 = <b>$4.87</b>
         </div>
         <div class="where"><b>S</b> spot · <b>K</b> strike · <b>C<sub>A</sub>, P<sub>A</sub></b> American call/put price · <b>r</b> risk-free rate · <b>T</b> time to expiry · the gap C<sub>A</sub>−P<sub>A</sub> lives in a <em>band</em>, not at a point</div>
         <div class="fsteps">
-          Lower bound: C<sub>A</sub> ≥ S − K and P<sub>A</sub> ≥ 0 → C<sub>A</sub> − P<sub>A</sub> ≥ S − K.
-          Upper bound: C<sub>A</sub> = C<sub>E</sub> (q=0) and P<sub>A</sub> ≥ P<sub>E</sub> → C<sub>A</sub> − P<sub>A</sub> ≤
+          <b>Lower bound</b> — two portfolios. A = American call + K in cash; B = American put + 1 share. If the put is
+          exercised early at time τ, B is worth K while A ≥ K·e<sup>rτ</sup> ≥ K (call kept alive, cash compounded). If the
+          put is never exercised, at expiry A = max(S<sub>T</sub>−K, 0) + K·e<sup>rT</sup> ≥ max(S<sub>T</sub>, K) = B. A always
+          dominates ⇒ C<sub>A</sub> + K ≥ P<sub>A</sub> + S ⇒ C<sub>A</sub> − P<sub>A</sub> ≥ S − K.
+          <br><b>Upper bound:</b> C<sub>A</sub> = C<sub>E</sub> (q=0) and P<sub>A</sub> ≥ P<sub>E</sub> → C<sub>A</sub> − P<sub>A</sub> ≤
           C<sub>E</sub> − P<sub>E</sub> = S − K·e<sup>−rT</sup>. This is why "conversion" arb on American options has a
           <em>band</em>, not a point.
         </div>
